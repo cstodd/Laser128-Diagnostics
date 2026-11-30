@@ -4,6 +4,10 @@ Newest first. Rule (see `CLAUDE.md`): add an entry at least every couple of hour
 session.
 
 ## 2026-11-30
+- **C019TEST** (`software/c019test/`): bootable ProDOS disk (`dist/C019TEST.po`, CRC32 8f73b24a) that samples
+  `$C019` 3 × 3000 times and prints the share of bit-7-high reads with a verdict. Replaces the type-in program
+  in `docs/todo.md` (the owner's keyboard is unreliable) and judges by the ratio (about 73% or 27% for a real
+  VBL flag), not just "both counts above zero", which a floating bus would also pass. Untested on hardware.
 - **Project started**, prompted by the 128EX slow-DRAM hunt (`cstodd/Laser128-ROMHacks`
   `docs/laser128ex-3.6mhz-fault.md`): a RAM test that runs at every speed and names the chip would have found it
   in minutes.

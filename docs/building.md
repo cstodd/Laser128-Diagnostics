@@ -16,7 +16,10 @@ Plain Python 3, no other dependencies. Run commands from the repository root.
 - `tools/dis65c02.py`: `python3 -I tools/dis65c02.py FILE START END` (hex offsets).
 
 ## Programs
-None yet. Each program will have `software/<name>/build.py`, which assembles it, runs its model checks (stopping on
+- `software/c019test/`: `python3 software/c019test/build.py` writes `dist/C019TEST.po`, a one-question
+  hardware check (is `$C019` a VBL flag?). Applesoft on a ProDOS 2.4 boot disk.
+
+Each program has `software/<name>/build.py`, which assembles it, runs its model checks (stopping on
 the first failure) and writes `dist/` (binary, `.po` disk). Builds must reproduce `dist/` byte for byte.
 
 ## Hardware testing

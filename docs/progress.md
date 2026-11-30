@@ -11,10 +11,11 @@ for the first program, **RAMDIAG** (`docs/ramdiag-design.md`). No program code y
 |---|---|
 | Tools (`software/`, `tools/`) | copied from Laser128-ROMHacks; import cleanly |
 | Machine facts (`docs/machines.md`) | New 128 and 128EX RAM maps from the Tech Ref; original and EX/2 need photos |
+| C019TEST (`software/c019test/`) | built (disk CRC32 8f73b24a); waiting on the owner's runs |
 | RAMDIAG | designed, not started |
 
 ## Next
-1. Owner's hardware checks (`docs/todo.md`): `$C019` on each machine; RAM photos of the original and the EX/2.
+1. Owner's hardware checks (`docs/todo.md`): `$C019` on each machine with the C019TEST disk; RAM photos of the original and the EX/2.
 2. Review the RAMDIAG design with the owner, then milestone 1: framework, model detection, main RAM with
    self-relocation at 1 MHz, with model checks (`sim65.py` needs the //e memory switches and fault injection).
 3. Milestones 2–4 as in the design doc; the acceptance test is the 128EX with its old Sharp LH2464-12 chips

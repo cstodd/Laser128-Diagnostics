@@ -1,0 +1,50 @@
+# The Laser 128 models: identification and RAM layout
+
+What the diagnostics need to know about each machine. Every fact has a source; **?** means not yet known.
+
+## Models
+| Model | ROM versions | CPU speeds | System RAM | Notes |
+|---|---|---|---|---|
+| Original Laser 128 | VTech 860801/860915, 2.7, 2.9, 3.0 | 1 MHz | 128K (main + aux) | Quad Hi-Res; no `$C074` |
+| New Laser 128 | 3.3, 3.5, probably some 4.x | 1 MHz | 128K | redesigned gate arrays; `$C074` written by the ROM but no accelerator (to confirm) |
+| 128EX | 4.x, 6.0 | 1 / 2.3 / 3.6 MHz | 128K + 64K shadow video RAM | 1 MB expansion RAM card fitted |
+| 128EX/2 | 6.1 | 1 / 2.3 / 3.6 MHz | 128K (+ video RAM, ?) | MSM6242 clock at `$C078`, MIDI |
+
+Source: `cstodd/Laser128-ROMHacks` `docs/models-and-versions.md` (ROM survey, the 1989 User's Guide, the 1988 EX/2
+ad). Owner's machines: see `CLAUDE.md`. Note the owner's New Laser 128 runs ROM 6.0, so **the ROM alone can't
+tell a New Laser 128 from a 128EX**.
+
+## Detecting the model (plan)
+1. **ROM version:** find the banner ("ROM Version n.n" / "128EX/2 ROM Version 6.1", high-bit ASCII) in the ROM
+   and read the version. 2.x/3.0 or VTech's 1986 ROMs → original Laser 128; 6.1 → EX/2.
+2. **Accelerator present?** (separates 128EX from New Laser 128 on 3.3–6.0 ROMs): count a fixed loop between
+   two vertical-blank edges at `$C074` = 0 (1 MHz) and `$C074` = `$C0` (3.6 MHz). A ~3.6× change means an
+   accelerator. Depends on the VBL flag at `$C019` working on Lasers: **not yet checked** (`docs/todo.md`).
+   Fallback if it doesn't: ask the user, with the answer shown as "assumed".
+3. **EX/2 cross-check:** the clock at `$C078` (`cstodd/Laser128-ROMHacks` `docs/ex2-settings-and-clock.md`).
+
+## System RAM chips
+Each 64K bank is two 64K × 4 DRAMs (18-pin, 4464 / 41464 type): one holds data bits 0–3, the other bits 4–7. So
+"bank + nibble" names one chip.
+
+| Model | Main bits 0–3 | Main bits 4–7 | Aux bits 0–3 | Aux bits 4–7 | Source |
+|---|---|---|---|---|---|
+| Original Laser 128 | ? | ? | ? | ? | not in the Tech Ref v2: owner's photos (todo) |
+| New Laser 128 | **U36** | **U35** | **U39** | **U40** | Tech Ref v2 D-93 ("New Laser 128 sheet 3 of 6"): U36 MRD0–3, U35 MRD4–7, U39 ARD0–3, U40 ARD4–7; buffers U42 (main, MAINOE), U43 (aux, AUXOE); `docs/ref/new128-system-ram-d93.png` |
+| 128EX | **U8** | **U9** | **U7** | **U10** | Tech Ref v2 D-100 (128EX sheet 2): U8 D0–3 and U9 D4–7 on RCAS; U7 D0–3 and U10 D4–7 on ACAS (A = aux, as the New 128 sheet labels it); buffer U17; `docs/ref/128ex-system-ram-d100.png`. Service text (D-88): "U7, U8, U9 and U10 are the system RAM" |
+| 128EX/2 | ? | ? | ? | ? | not in the Tech Ref v2: owner's photos (todo) |
+
+Other RAM, not tested by the CPU: 128EX video shadow RAM U35/U36 (D-100; written along with display memory, read
+only by the video circuit, so faults show on screen, not in RAMDIAG); disk-controller RAM U37 (D-86/D-88).
+
+Hardware notes:
+- 128EX S/N 1002869: original Sharp **LH2464-12** (120 ns) were marginal at 3.6 MHz (all four); fixed with
+  41464-10. Symptoms looked nothing like a RAM fault (`cstodd/Laser128-ROMHacks`
+  `docs/laser128ex-3.6mhz-fault.md`). That is the case RAMDIAG must catch.
+- 128EX: the memory controller times its strobes from a PCA EP8703 delay line (U16, taps 30/60/90/120/150 ns) in
+  accelerated cycles only.
+
+The Tech Ref v2 is the *LASER 128 Series Technical Reference Manual* (415 pages), on the Asimov mirror:
+`mirrors.apple2.org.za/ftp.apple.asimov.net/documentation/hardware/machines/Laser 128 Series Technical Reference Manual.pdf`.
+Schematics: New Laser 128 D-91–D-96 (PDF pages 392–397), 128EX D-99–D-105 (PDF 400–406), service descriptions
+D-84–D-90 (PDF 385–391).

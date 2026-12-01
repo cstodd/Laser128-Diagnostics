@@ -4,6 +4,10 @@ Newest first. Rule (see `CLAUDE.md`): add an entry at least every couple of hour
 session.
 
 ## 2026-12-01
+- **RAMDIAG M1 on the 128EX** (S/N 1002869, CRC32 403bd4c3, owner's run): model, ROM 6.0X and accelerator
+  detected; frame counts 1417/1417/3248/4677 at `$C074` = 00/40/80/C0 (×2.29 and ×3.30 in the timing loop);
+  4 full passes of main RAM at 1, 2.3 and 3.6 MHz with no errors, as expected with the 41464-10 chips. Screen photo
+  `docs/ref/ramdiag-m1-128ex-1002869.webp`.
 - **RAMDIAG milestone 1** (`software/ramdiag/`, disk CRC32 403bd4c3, model-checked only): ROM-banner and
   frame-count detection, the menu, and the main RAM test (`$0200–$BFFF`, address test then March C-) at every
   selected speed, with per-chip and per-speed counts. The program relocates itself between `$1000` and `$B000`

@@ -47,6 +47,20 @@ low for about 45 of 266 lines there; the others probably share that frame (a gue
 lines on the EX/2. So the EX/2's video timing differs from the others; why is not known. It doesn't matter for
 timing: only the edges are used.
 
+### Frame counts and speeds (RAMDIAG)
+RAMDIAG counts the ROM's 12-cycle loop over one `$C019` frame after each `$C074` write (`software/ramdiag/`).
+
+| Machine | RAMDIAG | `$00` | `$40` | `$80` | `$C0` |
+|---|---|---|---|---|---|
+| 128EX S/N 1002869, 2026-12-01 | M1, CRC32 403bd4c3 | 1417 | 1417 | 3248 (×2.29) | 4677 (×3.30) |
+
+- `$00` and `$40` are both 1 MHz. 1417 loops is about 17,000 cycles, which fits a 17,024-cycle frame (64 × 266, as
+  on the original) or the //e's 17,030; the loop's overhead is too coarse to tell them apart.
+- The ratios are the speed *of this loop*, which reads `$C019` every 12 cycles. If each I/O read costs about 0.5 µs
+  whatever the speed (a guess: I/O kept at 1 MHz timing) and the fast clocks are F14M/6 and F14M/4 (also a guess),
+  both ratios fit: 11/2.34 + 0.54 µs and 11/3.52 + 0.51 µs per loop. Code that runs from RAM, like RAMDIAG's tests,
+  should run nearer the full speed. Not measured.
+
 ## System RAM chips
 Each 64K bank is two 64K × 4 DRAMs (18-pin, 4464 / 41464 type): one holds data bits 0–3, the other bits 4–7. So
 "bank + nibble" names one chip.

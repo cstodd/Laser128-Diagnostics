@@ -18,6 +18,8 @@ Plain Python 3, no other dependencies. Run commands from the repository root.
 ## Programs
 - `software/c019test/`: `python3 software/c019test/build.py` writes `dist/C019TEST.po`, a one-question
   hardware check (is `$C019` a VBL flag?). Applesoft on a ProDOS 2.4 boot disk.
+- `software/zpprobe/`: `python3 software/zpprobe/build.py` writes `dist/ZPPROBE.po`, a one-screen zero-page probe
+  for the 128EX (uses RAMDIAG's screen routines and model).
 - `software/ramdiag/`: `python3 software/ramdiag/build.py` assembles the kernel and RAMDIAG (twice: `$1000`,
   `$A000`), makes the relocation table, runs its model checks (about 30 s) and writes `dist/RAMDIAG.po`. See
   `software/ramdiag/README.md`.

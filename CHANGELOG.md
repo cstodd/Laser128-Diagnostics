@@ -4,6 +4,10 @@ Newest first. Rule (see `CLAUDE.md`): add an entry at least every couple of hour
 session.
 
 ## 2026-12-01
+- Reviewed RAMDIAG's zero-page test after the error-log run: no code path explains whole bytes reading `$00` from
+  `$0074` up. Built **ZPPROBE** (`software/zpprobe/`, CRC32 680c34a8): writes and reads back page 0 (absolute,X and
+  zero page,X) and control pages `$03`, `$40`, at 1 and 3.6 MHz, with 0, 1 or 10 video frames' wait, to tell a
+  zero-page effect from lost contents (refresh) or CPU timing. Model-checked only.
 - 128EX back on its 41464-10 chips (owner). Next owner idea: the Sharp chips through a RetroChipTester Pro.
 - **Error-log run** (owner, 128EX, Sharp chip B in U8, CRC32 073a83e0, 3.6 MHz only): every logged error came from
   the main zero-page test, whole bytes reading `$00` from `$0074` up (U8 133, U9 139, whole-byte 132); main RAM

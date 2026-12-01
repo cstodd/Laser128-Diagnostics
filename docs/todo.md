@@ -38,7 +38,10 @@ Checks only real machines can answer. Tick them off here and put the results in 
             U8, so the aux errors look systematic, not chip-specific.
       - [x] Error-log build (CRC32 073a83e0), chip B in U8, 3.6 MHz only: all errors from the main zero-page test,
             whole bytes reading `$00` from `$0074` up (`machines.md`).
-      - [ ] Next (after a code review of the zero-page test): to be decided.
+      - [x] Code review of RAMDIAG's zero-page test: nothing found that could stop the writes at `$0074` or clear
+            that block; the model runs it cleanly, also with zero-page faults.
+      - [ ] **ZPPROBE** (`software/zpprobe/dist/ZPPROBE.po`, CRC32 680c34a8) on the 128EX with a Sharp chip in U8
+            (chip B), and once with all 41464-10 for comparison: photograph the one screen.
       - [ ] If RAMDIAG returns to the menu again: did the STOPPED screen flash first (a stray key)?
       - [ ] *(owner's idea)* Run the four Sharp LH2464-12 through the RetroChipTester Pro, labelled A–D (A and B as
             used above), and note any per-chip differences, especially any speed or timing results.

@@ -4,8 +4,8 @@ Newest first. Rule (see `CLAUDE.md`): add an entry at least every couple of hour
 session.
 
 ## 2026-12-01
-- Third U8 run (owner): U8 63, U9 58, U7 221, U10 204, the aux counts identical to the first U8 run, so the
-  failures look deterministic. To see which accesses fail, RAMDIAG now counts **whole-byte errors** (both halves of a
+- Third U8 run (owner, chip B): U8 63, U9 58, U7 221, U10 204, the aux counts identical to chip A's U8 run, so the
+  aux errors look systematic, not chip-specific. To see which accesses fail, RAMDIAG now counts **whole-byte errors** (both halves of a
   byte wrong) per bank and keeps an **error log** of the first 20 errors (bank, address, speed, test, written, read),
   shown with E on the results screen. Nine model checks. Disk CRC32 073a83e0. `sim65.py`: STY/STA zp,X, SBC abs
   (synced to Laser128-ROMHacks).

@@ -34,8 +34,8 @@ Checks only real machines can answer. Tick them off here and put the results in 
       in all four chips (2026-12-01). Refit the 41464-10 afterwards.
 - [ ] **One Sharp chip at a time in the 128EX** (in progress; results so far in `machines.md`, 128EX notes):
       - [x] Chip A in U7: clean, 10 passes. Chip A in U8: both aux rows fail. Chip B in U8: both main rows fail.
-      - [x] Third run, chip A (to confirm) in U8 after a reboot: U8 63, U9 58, U7 221, U10 204: the aux counts are
-            exactly those of the first U8 run, so the failures look deterministic, not random.
+      - [x] Third run, chip B in U8 after a reboot: U8 63, U9 58, U7 221, U10 204. The aux counts equal chip A's in
+            U8, so the aux errors look systematic, not chip-specific.
       - [ ] Run the error-log build (CRC32 073a83e0) with a Sharp chip in U8, 3.6 MHz only (S), stop after a pass or
             two, and photograph the results screen and the error log (E).
       - [ ] Chip B in U10 (aux): only U10 failing, aux both rows, or clean?

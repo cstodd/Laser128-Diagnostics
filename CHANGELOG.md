@@ -4,6 +4,12 @@ Newest first. Rule (see `CLAUDE.md`): add an entry at least every couple of hour
 session.
 
 ## 2026-12-01
+- **Tech Ref v1** (the owner's copy, for the original Laser 128) answered two questions (287c343):
+  - Original RAM map (sheet E-9, PDF page 209): U65 main bits 0–3, U66 main 4–7, U67 aux 0–3, U68 aux 4–7
+    (MCAS/ACAS as in Fig 4.18).
+  - The daughterboard is the NTSC clock board (§8.6): an NE564 PLL with modulo-56/57 dividers makes
+    F14M = 14.31818 × 56/57 = 14.06698 MHz, because the original has 64 cycles × 266 lines per field (§5.4.6).
+    PAL models use other dividers and crystal. This replaces my earlier guess (an outside reference on the wire).
 - **Original Laser 128 (S/N 59554):** RAM is four soldered TMM41464P-15 (8635/8636) at U65–U68; main/aux and bit
   assignment unknown (no schematic). Photos of the RAM, the board, the J13 memory-expansion header and the
   PLL daughterboard in `docs/ref/orig128-*`; a reading of the daughterboard (a guess) in `docs/machines.md`

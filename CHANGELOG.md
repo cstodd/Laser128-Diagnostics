@@ -4,6 +4,11 @@ Newest first. Rule (see `CLAUDE.md`): add an entry at least every couple of hour
 session.
 
 ## 2026-12-01
+- **Error-log run** (owner, 128EX, Sharp chip B in U8, CRC32 073a83e0, 3.6 MHz only): every logged error came from
+  the main zero-page test, whole bytes reading `$00` from `$0074` up (U8 133, U9 139, whole-byte 132); main RAM
+  above zero page and all of aux were clean at 3.6 MHz. Points at the zero-page test or zero page on the
+  accelerated 128EX, not at the chip's own data. Photos in `docs/ref/`. The run also returned to the menu once
+  without a reboot (cause unknown; possibly stray keys).
 - Third U8 run (owner, chip B): U8 63, U9 58, U7 221, U10 204, the aux counts identical to chip A's U8 run, so the
   aux errors look systematic, not chip-specific. To see which accesses fail, RAMDIAG now counts **whole-byte errors** (both halves of a
   byte wrong) per bank and keeps an **error log** of the first 20 errors (bank, address, speed, test, written, read),

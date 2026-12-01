@@ -131,9 +131,16 @@ Hardware notes:
   | B | U8 | errors in **both main rows**, U8 and U9 (counts not reported) |
   | B | U8, after a reboot (chips untouched since the previous run) | U8 63, U9 58, U7 221, U10 204 |
 
-  The aux counts are the same with chip A and chip B (221, 204), so the aux errors don't depend on which Sharp chip
-  is in U8, only that one is: something systematic. The "main rows only" and "aux rows only" readings may have been
-  taken partway through a pass (main is tested before aux at each speed).
+  | B | U8, error-log build (CRC32 073a83e0), 3.6 MHz only | partial run: 205/210/52/55, then back at the menu (no reboot) |
+  | B | U8, same build, stopped after the first errors | U8 133, U9 139, aux 0; whole-byte errors main 132; **all logged errors from the main zero-page test**: `$0074`–`$0077` wrote `2E 2F 2C 2D` (the address pattern) read `00`. Photos `docs/ref/ramdiag-log-128ex-sharpB-U8-*.webp` |
+
+  The counts vary from run to run (the identical 221/204 was a coincidence or a misreading). The error-log run is
+  the clearest: with a Sharp chip in U8, the main RAM tests above zero page (address, March, execution) and all the
+  aux tests were clean at 3.6 MHz; the errors were whole bytes reading `$00` from `$0074` up, about the 140 bytes
+  `$0074–$00FF`, in the **zero-page test only**. So the chip isn't simply returning bad data on its four lines.
+  Candidates: a fault in RAMDIAG's zero-page routine that only shows on hardware, or something about zero page on
+  the accelerated 128EX. The returns to the menu may be the owner's unreliable keyboard (a stray key stops the run,
+  a second leaves the results screen), or the program's flow going wrong.
 
   A single 64K × 4 chip drives only four data lines, so one bad chip should fill one row. Errors across a whole
   bank (both rows) mean something beyond that chip's own data. On the 128EX all four chips share one data bus

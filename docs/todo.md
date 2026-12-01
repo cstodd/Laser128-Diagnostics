@@ -36,7 +36,9 @@ Checks only real machines can answer. Tick them off here and put the results in 
       - [x] Chip A in U7: clean, 10 passes. Chip A in U8: both aux rows fail. Chip B in U8: both main rows fail.
       - [x] Third run, chip B in U8 after a reboot: U8 63, U9 58, U7 221, U10 204. The aux counts equal chip A's in
             U8, so the aux errors look systematic, not chip-specific.
-      - [ ] Run the error-log build (CRC32 073a83e0) with a Sharp chip in U8, 3.6 MHz only (S), stop after a pass or
-            two, and photograph the results screen and the error log (E).
+      - [x] Error-log build (CRC32 073a83e0), chip B in U8, 3.6 MHz only: all errors from the main zero-page test,
+            whole bytes reading `$00` from `$0074` up (`machines.md`).
+      - [ ] Next (after a code review of the zero-page test): to be decided.
+      - [ ] If RAMDIAG returns to the menu again: did the STOPPED screen flash first (a stray key)?
       - [ ] Chip B in U10 (aux): only U10 failing, aux both rows, or clean?
       - [ ] *(scope)* RAS, CAS and a data line at 3.6 MHz with a Sharp chip in U8 versus all 41464-10.

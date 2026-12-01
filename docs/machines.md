@@ -117,6 +117,10 @@ Hardware notes:
 - 128EX S/N 1002869: original Sharp **LH2464-12** (120 ns) were marginal at 3.6 MHz (all four); fixed with
   41464-10. Symptoms looked nothing like a RAM fault (`cstodd/Laser128-ROMHacks`
   `docs/laser128ex-3.6mhz-fault.md`). That is the case RAMDIAG must catch.
+  **Confirmed by RAMDIAG** (M2, CRC32 6c794ede, 2026-12-01, the four Sharp chips refitted): errors at 3.6 MHz only,
+  in all four chips, all bits; none at 1 or 2.3 MHz. Main (U8 290, U9 277) had far more errors than aux (U7 15,
+  U10 16) in the same pass; why is not known (a guess: the main and aux CAS paths have different timing margins,
+  or the main chips are the weaker pair). With the 41464-10 the same machine shows no errors.
 - 128EX: the memory controller times its strobes from a PCA EP8703 delay line (U16, taps 30/60/90/120/150 ns) in
   accelerated cycles only.
 

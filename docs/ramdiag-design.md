@@ -6,6 +6,9 @@ speed**, so a fault like the 128EX's slow DRAM (fine at 1 and 2.3 MHz, wrong at 
 Nothing here is built yet; this is the plan to review before writing code.
 
 ## Status (2026-12-01)
+**Acceptance test passed** (2026-12-01): on the 128EX with its old Sharp LH2464-12 refitted, RAMDIAG reported
+errors at 3.6 MHz only, in all four chips (`software/ramdiag/README.md`, hardware results). All four machines run
+it cleanly with good RAM.
 Milestone 1 (main RAM) ran on all four machines; milestone 2 (all 128K, execution test) is built and
 model-checked. Details and the model checks: `software/ramdiag/README.md`. Changes from the plan below: the
 slots are 8K (`$1000`, `$A000`), and the aux `$0200–$BFFF` test runs from the **main language card** as planned,

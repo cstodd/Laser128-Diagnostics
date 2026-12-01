@@ -3,9 +3,9 @@
 Checks only real machines can answer. Tick them off here and put the results in the topic doc
 (`machines.md`), with the machine's serial number.
 
-- [ ] **RAMDIAG milestone 2** (`software/ramdiag/dist/RAMDIAG.po`, CRC32 6c794ede) on each machine, 128EX first.
+- [x] **RAMDIAG milestone 2** (`software/ramdiag/dist/RAMDIAG.po`, CRC32 6c794ede) on each machine, 128EX first.
       - [x] 128EX S/N 1002869 (2026-12-01): 4 full passes, no errors, screens fine.
-      - [ ] EX/2, New Laser 128, original.
+      - [x] EX/2, New Laser 128, original: 3 full passes each, no errors (2026-12-01).
       (800c42d2, the first M2 build, ran on the 128EX but left the status unreadable while main $0200-$9FFF
       was tested, because the screen is in it; the screen pages are now a short region of their own. Stopping
       it also drew the results badly: RAMDIAG now writes the screen itself instead of calling the ROM.)
@@ -30,3 +30,7 @@ Checks only real machines can answer. Tick them off here and put the results in 
 - [x] New Laser 128: `$C074` writes don't change the speed (RAMDIAG M1: 1417 at every value, 2026-12-01).
       Was: confirm the New Laser 128's `$C074` writes don't change the speed (RAMDIAG's detection screen will
       show it: its frame counts should be the same at every setting).
+- [x] **Acceptance test:** RAMDIAG M2 on the 128EX with the old Sharp LH2464-12 refitted: errors at 3.6 MHz only,
+      in all four chips (2026-12-01). Refit the 41464-10 afterwards.
+- [ ] *(optional)* One Sharp chip at a time in the 128EX, to confirm on hardware that each socket's errors show in
+      that chip's row (the chip map is from the Tech Ref; RAMDIAG has only seen all four fail together).

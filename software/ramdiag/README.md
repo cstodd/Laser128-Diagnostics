@@ -62,6 +62,8 @@ CTRL-RESET: QUIT (RAM IS OVERWRITTEN)
 | 2026-12-01 | M1 `403bd4c3` | EX/2 S/N 1001583, New Laser 128 S/N 151202, original S/N 59554 (ROM 3.0X) | detected; 3 full passes each, no errors |
 | 2026-12-01 | M2 `800c42d2` | 128EX S/N 1002869 | ran; status unreadable while main `$0200–$9FFF` was tested, results drawn badly after a stop (both fixed) |
 | 2026-12-01 | M2 `6c794ede` | 128EX S/N 1002869 | all 128K at 1, 2.3 and 3.6 MHz; 4 full passes, no errors; status and results screen fine |
+| 2026-12-01 | M2 `6c794ede` | EX/2 S/N 1001583, New Laser 128 S/N 151202, original S/N 59554 | 3 full passes each, no errors |
+| 2026-12-01 | M2 `6c794ede` | **128EX S/N 1002869 with the four old Sharp LH2464-12 refitted** | **acceptance test passed:** errors at 3.6 MHz only, in all four chips (after 1 full pass: U8 290, U9 277, U7 15, U10 16; 0 at 1 and 2.3 MHz); failed bits `$FF` in main and aux; first error main `$A3F1` at 3.6 MHz, wrote `08` read `60`. Matches the 2026-11 finding that all four were marginal at 3.6 MHz. Photo `docs/ref/ramdiag-m2-128ex-1002869-sharp-lh2464-12.webp` |
 
 ## Using it
 Boot `dist/RAMDIAG.po` from the FloppyEmu. The menu shows the model, the ROM version and the frame counts; press

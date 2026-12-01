@@ -27,7 +27,8 @@ logic probe, FloppyEmu (5.25" / 3.5" / SmartPort modes), CFFA card, T48 EPROM pr
 
 ## Related repositories (same owner)
 - `cstodd/Laser128-ROMHacks`: ROM analysis, the boot-menu ROMs, BANKTEST/LCTEST, and
-  `docs/laser128ex-3.6mhz-fault.md` (the slow-DRAM hunt that prompted this project). This repo's
+  `docs/laser128ex-3.6mhz-fault.md` (the slow-DRAM hunt that prompted this project; on that repo's branch
+  `claude/serene-johnson-t997qc`, not yet merged). This repo's
   `software/asm65.py`, `sim65.py`, `mkdisk.py`, `prodisk.py`, `tools/dis65c02.py` and the ProDOS 2.4 disk were
   copied from there (Nov 2026); fix bugs in both places.
 - `cstodd/Laser128EX-Expansion`: the owner's 1 MB SRAM + RTC card; CARD.TEST tests the expansion RAM.

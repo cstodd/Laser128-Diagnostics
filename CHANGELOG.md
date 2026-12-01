@@ -4,6 +4,7 @@ Newest first. Rule (see `CLAUDE.md`): add an entry at least every couple of hour
 session.
 
 ## 2026-12-01
+- 128EX back on its 41464-10 chips (owner). Next owner idea: the Sharp chips through a RetroChipTester Pro.
 - **Error-log run** (owner, 128EX, Sharp chip B in U8, CRC32 073a83e0, 3.6 MHz only): every logged error came from
   the main zero-page test, whole bytes reading `$00` from `$0074` up (U8 133, U9 139, whole-byte 132); main RAM
   above zero page and all of aux were clean at 3.6 MHz. Points at the zero-page test or zero page on the

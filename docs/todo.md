@@ -40,5 +40,8 @@ Checks only real machines can answer. Tick them off here and put the results in 
             whole bytes reading `$00` from `$0074` up (`machines.md`).
       - [ ] Next (after a code review of the zero-page test): to be decided.
       - [ ] If RAMDIAG returns to the menu again: did the STOPPED screen flash first (a stray key)?
+      - [ ] *(owner's idea)* Run the four Sharp LH2464-12 through the RetroChipTester Pro, labelled A–D (A and B as
+            used above), and note any per-chip differences, especially any speed or timing results.
+      - 41464-10 refitted in the 128EX (2026-12-01), so it's back to normal.
       - [ ] Chip B in U10 (aux): only U10 failing, aux both rows, or clean?
       - [ ] *(scope)* RAS, CAS and a data line at 3.6 MHz with a Sharp chip in U8 versus all 41464-10.

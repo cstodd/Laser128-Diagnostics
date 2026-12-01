@@ -3,41 +3,81 @@
 A bootable RAM test for the Laser 128 family that names the failing chip and runs at every CPU speed. Design:
 `docs/ramdiag-design.md`. Chip maps: `docs/machines.md`.
 
-## Status: milestone 1 (model-checked only; not yet run on hardware)
-- Detects the model: ROM banner (read through `$C007`, as the ROMs do), then a frame count on `$C019` at each
+## Status: milestone 2 (model-checked only; milestone 1 ran on all four machines)
+- **Detects the model:** ROM banner (read through `$C007`, as the ROMs do), then a frame count on `$C019` at each
   `$C074` setting (`$00`, `$40`, `$80`, `$C0`). Accelerator = count at `$80` ≥ `$700`, VTech's own rule.
-- Menu: **S** speeds (all / one; accelerated machines only), **T** quick then full / quick only, **L** loop on/off,
-  **RETURN** start.
-- Tests **main RAM `$0200–$BFFF`** at each selected speed: address-in-data (the quick test), then March C- with
-  `$00/$FF` and `$55/$AA` (full passes). The program moves itself between `$1000` and `$B000` so it can test the
-  memory it was in.
-- Counts errors per chip (bits 0–3, bits 4–7) and speed, the failed bits, and the first failure.
-- Not yet: aux RAM, the language cards, zero page and stack, the execution test (milestone 2); the diagnosis line
-  (milestone 3).
+- **Menu:** **S** speeds (all / one; accelerated machines only), **T** quick then full / quick only, **L** loop
+  on/off, **RETURN** start.
+- **Tests all 128K of system RAM** at each selected speed, in seven regions:
+
+  | Region | How |
+  |---|---|
+  | main `$3000–$BFFF` | program in slot A (`$1000–$2FFF`) |
+  | main `$0200–$9FFF` | program moved to slot B (`$A000–$BFFF`) |
+  | main language card | `$D000` bank 2, `$D000` bank 1, `$E000–$FFFF` |
+  | main `$0000–$01FF` | a routine that uses no zero page and no stack |
+  | aux `$0000–$01FF` | the same with ALTZP on |
+  | aux language card | ALTZP on |
+  | aux `$0200–$BFFF` | a copy of the test engine runs from the main language card with RAMRD and RAMWRT on |
+
+- **Tests:** the quick pass is address-in-data; full passes add March C- (`$00/$FF` and `$55/$AA`) and an
+  **execution test**: each page of every region except zero page and stack is filled with 127 `EOR #` instructions
+  and an `RTS`, then called, and the result checked. Wrong instruction fetches give a wrong result, which is counted
+  like a data error and marked **CODE FETCH**. A fetch error can also crash the machine: the screen then still
+  shows the region and speed being tested (except while main `$0200–$9FFF`, which includes the screen, is tested).
+- **Results:** errors per chip (main/aux × bits 0–3/4–7) and speed, failed bits per bank, and the first failure
+  (bank, address, speed, written/read, language-card bank or code fetch).
+- Not yet: the diagnosis line (milestone 3).
+
+Model output for a 128EX with main language-card bank 1 bit 0 stuck low and aux `$4100–$41FF` bit 6 wrong at
+2.3 MHz only (regions shrunk for the model, so the counts are small):
+```
+RAMDIAG M2  LASER 128EX
+ROM 6.0X   PASS 2 FULL
+
+
+CHIP            1 MHZ 2.3 MHZ 3.6 MHZ
+MAIN U8   0-3    3072    3072    3072
+MAIN U9   4-7       0       0       0
+AUX  U7   0-3       0       0       0
+AUX  U10  4-7       0    1536       0
+
+FAILED BITS: MAIN $01  AUX $40
+FIRST ERROR: MAIN $D001 1 MHZ
+WROTE 8B READ 8A LC BANK 1
+
+DONE.  ANY KEY: MENU
+CTRL-RESET: QUIT (RAM IS OVERWRITTEN)
+```
 
 ## Using it
 Boot `dist/RAMDIAG.po` from the FloppyEmu. The menu shows the model, the ROM version and the frame counts; press
 RETURN to start. Any key stops a looping run. Ctrl-Reset reboots (RAM has been overwritten, so there is nothing to
-return to).
-
-Please report, per machine: the menu's model line, ROM version, the four frame counts (or the one count) and the
-accelerator line; then the results screen after a few passes.
+return to). If the machine hangs, note the NOW line: which speed and region.
 
 ## Building
-`python3 software/ramdiag/build.py`: assembles `ramdiag.s` at `$1000` and at `$B000`, makes the relocation table
-from the difference, runs seven model checks (`sim65.py`, logic only), and writes `dist/RAMDIAG.SYSTEM` and
-`dist/RAMDIAG.po` (reproducible). The checks model a Laser with a VBL flag (17,024-cycle frames), a speed register,
-a synthetic ROM banner, scripted keys and injected faults:
+`python3 software/ramdiag/build.py`. Sources: `zp.s` (shared zero-page names), `ramdiag.s` (the program),
+`engine.s` (the page tests), `kernel.s` (the engine's entry at `$D000`). The build:
+1. assembles the kernel (`zp.s` + `kernel.s` + `engine.s`) at `$D000`;
+2. assembles the program (`zp.s` + `ramdiag.s` + `engine.s` + the kernel as data) at `$1000` and at `$A000`, and
+   makes the relocation table from the difference (every differing byte must differ by `$90`);
+3. writes the file as `JMP loader`, the image padded to 8K, then the loader, so that copying the image down to
+   `$1000` can't overwrite the loader;
+4. runs eight model checks (`sim65.py`, logic only) on a model Laser with //e memory switching (RAMRD, RAMWRT,
+   ALTZP, the language card), a VBL flag, a synthetic ROM banner, scripted keys, and faults on data reads or on
+   instruction fetches; regions are shrunk (patched tables) so it runs in about 30 s;
+5. writes `dist/RAMDIAG.SYSTEM` and `dist/RAMDIAG.po` (reproducible).
 
 | Check | What it shows |
 |---|---|
-| Original, ROM 2.7X | detection; full-range quick pass with no errors; no `$C074` writes |
-| 128EX, bit 5 bad at 3.6 MHz | accelerator found; errors in U9 (bits 4–7), 3.6 MHz column only |
-| New Laser 128, bit 1 stuck in page `$0F` | no accelerator, 1 MHz only; U36 (bits 0–3); region B covered |
-| EX/2, 3.6 MHz only | speed menu; only that column tested |
+| Original, ROM 3.0X, full size, quick | detection; all 128K with no errors; no `$C074` writes |
+| 128EX: main LC bank 1 bit 0; aux bit 6 at 2.3 MHz | U8 at every speed, tagged LC BANK 1; U10 in the 2.3 MHz column only |
+| New Laser 128: main `$0080` bit 3; aux `$0140` bit 7 | zero page → U36, stack → U40; 1 MHz only |
+| 128EX: code fetches wrong in main page `$40` at 3.6, aux page `$42` at 2.3 | only the execution test sees them: U8 at 3.6, U10 at 2.3, CODE FETCH |
+| EX/2: aux LC bank 2 bit 1 at 3.6, 3.6 MHz only | U7?, tagged LC BANK 2; only that column tested |
 | Loop mode | a key stops it |
-| Page `$41` reads page `$40` | the quick test catches an address fault |
+| Main page `$41` reads page `$40` | the quick pass catches an address fault |
 | No banner | "unknown model", no speed writes |
 
 ## Files
-- `ramdiag.s`: the program. `build.py`: build and model checks. `dist/`: the built files.
+`ramdiag.s`, `engine.s`, `kernel.s`, `zp.s`: the program. `build.py`: build and model checks. `dist/`: built files.

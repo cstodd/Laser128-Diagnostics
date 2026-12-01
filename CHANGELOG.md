@@ -4,6 +4,15 @@ Newest first. Rule (see `CLAUDE.md`): add an entry at least every couple of hour
 session.
 
 ## 2026-12-01
+- **RAMDIAG milestone 2** (CRC32 800c42d2, model-checked only): all 128K at every speed in seven regions (main
+  above/below the program, both language cards, main and aux zero page/stack with a stackless routine, aux
+  `$0200–$BFFF` from a kernel in the main language card), plus the execution test (code fetched from every page);
+  results for all four chips, first failure with bank, LC bank or CODE FETCH. Slots grew to 8K (`$1000`, `$A000`).
+- Found and fixed while building it: the loader overwrote itself once the image passed 4K (it now sits after the
+  padded image); the model checks could stop early when the execution test ran code at RESULTWAIT's address in
+  the old slot (they now check the code there).
+- `sim65.py`: instruction fetches, zero page and the stack now go through `code()` and `zpm()`, so a subclass can
+  model //e banking; three more opcodes. Synced to Laser128-ROMHacks (its builds reproduce unchanged).
 - **RAMDIAG M1 on the other three** (CRC32 403bd4c3, owner's runs), all detected correctly, 3 full passes, no errors:
   EX/2 (S/N 1001583) frames 1417/1417/3248/4677, the same as the 128EX; New Laser 128 (S/N 151202) 1417 at every
   `$C074` value, "accelerator: no", so it ignores `$C074`; original (S/N 59554, ROM 3.0X fitted) 1417. All four

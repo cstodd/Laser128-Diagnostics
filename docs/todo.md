@@ -3,6 +3,9 @@
 Checks only real machines can answer. Tick them off here and put the results in the topic doc
 (`machines.md`), with the machine's serial number.
 
+- [ ] **RAMDIAG milestone 2** (`software/ramdiag/dist/RAMDIAG.po`, CRC32 800c42d2) on each machine, 128EX first.
+      RETURN starts with the defaults; let it run a few full passes (several minutes per pass on the 128EX:
+      it tests all 128K at three speeds), then any key. Report the results screen; if it hangs, the NOW line.
 - [x] **RAMDIAG milestone 1** (`software/ramdiag/dist/RAMDIAG.po`, CRC32 403bd4c3) on each machine.
       - [x] 128EX S/N 1002869 (2026-12-01): detected correctly, frames 1417/1417/3248/4677, 4 passes, no errors.
       - [x] EX/2 S/N 1001583, New Laser 128 S/N 151202, original S/N 59554 (ROM 3.0X): all detected correctly,

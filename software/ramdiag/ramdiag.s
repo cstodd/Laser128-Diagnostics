@@ -1,35 +1,15 @@
-; RAMDIAG milestone 1: model detection, menu, main RAM $0200-$BFFF at every speed.
-; Assembled twice (org $1000 and $B000); build.py makes the relocation table RTAB from the
-; difference, so the program can copy itself between the two slots (RELOC) and test the other.
-; Slot A ($1000-$1FFF) tests $2000-$BFFF; slot B ($B000-$BFFF) tests $0200-$AFFF.
-; Zero page and stack are not tested yet (milestone 2); this version uses them.
-
-PTR = $06          ; 2: test pointer
-EXP = $08          ; expected value
-WV = $09           ; value to write
-JV = $19           ; 2: jump vector (RELOC)
-DSTH = $1B         ; RELOC destination page
-DELTA = $1C        ; RELOC page delta
-NUM = $CE          ; 2: number to print
-T2 = $D7           ; PRDEC leading-digit flag
-T0 = $E3           ; temp
-PP = $EB           ; 2: print / copy pointer
-LOP = $ED          ; first page of the region
-HIP = $EE          ; last page + 1
-SEEDZ = $EF        ; address-test seed
-RV = $FA           ; value read
-XR = $FB           ; read XOR expected
-PA = $FC           ; March pattern a
-PB = $FD           ; March pattern b
-PADF = $FE         ; PRDEC: 1 = pad to 5 characters
-
-HOME = $FC58
-COUT = $FDED
-CROUT = $FD8E
-PRBYTE = $FDDA
-INIT = $FB2F
-SETKBD = $FE89
-SETVID = $FE93
+; RAMDIAG milestone 2: model detection, menu, and all 128K of system RAM at every speed.
+; The build prepends zp.s and appends engine.s, the kernel image (KIMG, KPAGES) and the relocation table.
+; Assembled twice (org $1000 and $A000); RELOC copies the program between the two 8K slots.
+; Regions, tested in this order at each speed (RTYPE: 0 engine here, 1 language card, 2 zero page/stack,
+; 3 aux via the kernel):
+;   0 main $3000-$BFFF   (program in slot A, $1000-$2FFF)
+;   1 main $0200-$9FFF   (program in slot B, $A000-$BFFF)
+;   2 main language card ($D000 bank 2, $D000 bank 1, $E000-$FFFF)
+;   3 main $0000-$01FF   (no zero page, no stack: see ZPTEST)
+;   4 aux $0000-$01FF
+;   5 aux language card  (ALTZP on)
+;   6 aux $0200-$BFFF    (kernel in the main language card, RAMRD/RAMWRT on)
 
 BASE:
 START:
@@ -49,11 +29,13 @@ START:
         LDA $03F3          ; spoil the power-up byte: Ctrl-Reset reboots
         EOR #$5A
         STA $03F4
-        JSR INIT
-        JSR SETKBD
-        JSR SETVID
+        JSR REINIT
         JSR DETECT
         JMP MENU
+
+REINIT: JSR INIT
+        JSR SETKBD
+        JMP SETVID
 
 ; ---------------------------------------------------------------- detection
 DETECT:
@@ -195,7 +177,7 @@ MENU:   LDX #$FF
         TXS
         JSR HOME
         JSR PRINTI
-        .aschi "RAMDIAG M1 (MAIN RAM ONLY)"
+        .aschi "RAMDIAG M2"
         .byte $8D,0
         JSR PRMODEL
         JSR PRINTI
@@ -319,15 +301,19 @@ RN1:    STZ ERRS,X         ; clear all results
         BPL RN1
         LDA #1
         STA PASSN
-        STZ PASSKIND
         LDA #$5A
         STA SEED
         JSR FIRSTSP
 MAINLOOP:
         LDX #$FF
         TXS
+        STA $C002          ; normal memory: RAMRD, RAMWRT, ALTZP off, ROM in the language card
+        STA $C004
+        STA $C008
+        LDA $C082
         LDX REGION
         LDA NEEDH,X
+        BEQ ML1            ; either slot will do
         CMP #>BASE
         BEQ ML1
         JMP RELOC          ; A = the slot this region needs; continues at MAINLOOP there
@@ -337,18 +323,40 @@ ML1:    STZ MODE
         LDA #1
         STA TESTED,X
         JSR SETSPD
-        JSR TESTRGN
-        PHP
+        LDX REGION
+        LDA RBANK,X
+        STA BANKV
+        STZ ZTAG
+        LDA RTYPE,X
+        BEQ MT0
+        CMP #1
+        BEQ MT1
+        CMP #2
+        BEQ MT2
+        JSR RGAUX
+        BRA AFTER
+MT0:    JSR RGMAIN
+        BRA AFTER
+MT1:    JSR RGLC
+        BRA AFTER
+MT2:    JMP RGZP           ; no stack: it comes back to AFTER by JMP
+AFTER:  LDX #$FF
+        TXS
+        STA $C002
+        STA $C004
+        STA $C008
+        LDA $C082
+        JSR REINIT
         JSR SLOW
-        PLP
-        BCS STOPPED
+        LDA STOPF
+        BNE STOPPED
         INC REGION
         LDA REGION
-        CMP #2
-        BNE MAINLOOP
+        CMP #NREG
+        BNE ML0
         STZ REGION
         JSR NEXTSPD
-        BCC MAINLOOP
+        BCC ML0
         INC SEED           ; a pass is done
         LDA PASSKIND
         BNE ML3
@@ -360,9 +368,9 @@ ML1:    STZ MODE
 ML3:    LDA LOOPF
         BEQ ML5
 ML4:    INC PASSN          ; another pass follows
-        BNE ML6
+        BNE ML0
         INC PASSN+1
-ML6:    JMP MAINLOOP
+ML0:    JMP MAINLOOP
 ML5:    LDA #1             ; done
         BRA ENDRUN
 STOPPED:
@@ -411,9 +419,358 @@ SLOW:   LDA ACCEL
         STZ $C074
 SL1:    RTS
 
+; ---------------------------------------------------------------- region handlers
+; engine inputs from the image's state; clears the engine's results
+EPREP:  LDA SEED
+        STA SEEDZ
+        LDA PASSKIND
+        STA KIND
+        STZ EXECNOW
+        LDX #10
+EP1:    STZ EBLK,X
+        DEX
+        BPL EP1
+        RTS
+
+; after the engine (C = stopped): copy its results out of zero page (whichever one is mapped) and merge
+POST:   BCC PO1
+        LDA #1
+        STA STOPF
+PO1:    LDX #10
+PO2:    LDA EBLK,X
+        STA ZBLK,X
+        DEX
+        BPL PO2
+        JMP MERGE
+
+; 0: main RAM below or above the program
+RGMAIN: LDX REGION
+        LDA RLO,X
+        STA LOP
+        LDA RHI,X
+        STA HIP
+        JSR EPREP
+        JSR ETEST
+        JMP POST
+
+; 1: a language card (BANKV 0 main, 1 aux): $D000 bank 2, $D000 bank 1, $E000-$FFFF
+RGLC:   STZ SUBI
+LS1:    LDX SUBI
+        LDA SUBSW,X
+        BNE LS2
+        LDA $C083          ; read and write RAM, $D000 bank 2
+        LDA $C083
+        BRA LS3
+LS2:    LDA $C08B          ; read and write RAM, $D000 bank 1
+        LDA $C08B
+LS3:    LDA BANKV
+        BEQ LS4
+        STA $C009          ; ALTZP on: aux zero page, stack and language card
+LS4:    LDX SUBI
+        LDA SUBLO,X
+        STA LOP
+        LDA SUBHI,X
+        STA HIP
+        LDA SUBTAG,X
+        STA ZTAG
+        JSR EPREP
+        JSR ETEST
+        JSR POST
+        STA $C008
+        LDA $C082
+        LDA STOPF
+        BNE LS5
+        INC SUBI
+        LDA SUBI
+        CMP #3
+        BNE LS1
+LS5:    STZ ZTAG
+        RTS
+
+; 3: aux $0200-$BFFF: copy the kernel into the main language card and run it there
+RGAUX:  LDA $C083          ; read and write RAM, $D000 bank 2
+        LDA $C083
+        LDA #<KIMG
+        STA PTR
+        LDA #>KIMG
+        STA PTR+1
+        STZ PP
+        LDA #$D0
+        STA PP+1
+        LDX #KPAGES
+        LDY #0
+RA1:    LDA (PTR),Y
+        STA (PP),Y
+        INY
+        BNE RA1
+        INC PTR+1
+        INC PP+1
+        DEX
+        BNE RA1
+        LDX REGION
+        LDA RLO,X
+        STA LOP
+        LDA RHI,X
+        STA HIP
+        JSR EPREP
+        JSR $D000          ; KENTRY
+        JSR POST
+        LDA $C082
+        RTS
+
+; Add ZBLK to the counters for bank BANKV at speed SPIDX; keep the first failure (tagged with ZTAG).
+MERGE:  LDA BANKV          ; index = bank*12 + nibble*6 + speed*2
+        ASL A
+        CLC
+        ADC BANKV
+        ASL A
+        ASL A
+        STA MTMP
+        LDA SPIDX
+        ASL A
+        CLC
+        ADC MTMP
+        TAX
+        LDA ERRS,X
+        CLC
+        ADC ZC0
+        STA ERRS,X
+        LDA ERRS+1,X
+        ADC ZC0+1
+        STA ERRS+1,X
+        BCC MG1
+        LDA #$FF
+        STA ERRS,X
+        STA ERRS+1,X
+MG1:    TXA
+        CLC
+        ADC #6
+        TAX
+        LDA ERRS,X
+        CLC
+        ADC ZC1
+        STA ERRS,X
+        LDA ERRS+1,X
+        ADC ZC1+1
+        STA ERRS+1,X
+        BCC MG2
+        LDA #$FF
+        STA ERRS,X
+        STA ERRS+1,X
+MG2:    LDX BANKV
+        LDA BITSM,X
+        ORA ZBITS
+        STA BITSM,X
+        LDA ZFV
+        BEQ MG4
+        LDA FIRSTV
+        BNE MG4
+        INC FIRSTV
+        LDA ZFAD
+        STA FADDR
+        LDA ZFAD+1
+        STA FADDR+1
+        LDA ZFWR
+        STA FWR
+        LDA ZFRD
+        STA FRD
+        LDA SPIDX
+        STA FSPD
+        LDA BANKV
+        STA FBANK
+        LDA ZFX
+        BEQ MG3
+        LDA #$80
+MG3:    ORA ZTAG
+        STA FTAG
+MG4:    RTS
+
+; ---------------------------------------------------------------- zero page and stack (no stack used)
+; 2 and 3: pages 0 and 1 of main (BANKV 0) or aux (ALTZP on). The address test and March C- as in the
+; engine, but indexed by X through instructions whose page byte is patched (Z1-Z8), with all state in the
+; program, and every "call" made with JMP. Entered by JMP; leaves by JMP AFTER.
+RGZP:   LDA SEED
+        STA ZSEED
+        LDA PASSKIND
+        STA ZKIND
+        LDX #10
+RZ1:    STZ ZBLK,X
+        DEX
+        BPL RZ1
+        STZ ZPAGE
+        LDA BANKV
+        BEQ ZPG
+        STA $C009          ; ALTZP on
+ZPG:    LDA ZPAGE
+        STA Z1+2
+        STA Z2+2
+        STA Z3+2
+        STA Z4+2
+        STA Z5+2
+        STA Z6+2
+        STA Z7+2
+        STA Z8+2
+        STZ ZSTEP
+ZNEXT:  LDX ZSTEP
+        LDA ZKIND
+        BNE ZN1
+        CPX #2             ; quick: address test only
+        BEQ ZPDONE
+ZN1:    LDA ZSOP,X
+        BEQ ZPDONE
+        STA ZOP
+        LDA ZSR,X
+        STA ZEXPV
+        LDA ZSW,X
+        STA ZW
+        INC ZSTEP
+        LDA ZOP
+        CMP #1
+        BEQ ZOP1
+        CMP #2
+        BNE ZN2
+        JMP ZOP2
+ZN2:    CMP #3
+        BNE ZN3
+        JMP ZOP3
+ZN3:    CMP #4
+        BNE ZN4
+        JMP ZOP4
+ZN4:    CMP #5
+        BNE ZN5
+        JMP ZOP5
+ZN5:    JMP ZOP6
+ZPDONE: LDA ZPAGE
+        BNE ZPFIN
+        INC ZPAGE
+        JMP ZPG
+ZPFIN:  STA $C008          ; ALTZP off
+        LDX #$FF
+        TXS
+        LDA $C000
+        BPL ZF1
+        STA $C010
+        LDA #1
+        STA STOPF
+ZF1:    JSR MERGE
+        JMP AFTER
+
+ZOP1:   LDX #0             ; write the address pattern
+ZW1:    TXA
+        EOR ZPAGE
+        EOR ZSEED
+Z1:     STA $0100,X
+        INX
+        BNE ZW1
+        JMP ZNEXT
+
+ZOP2:   LDA #<ZR2
+        STA ZERET
+        LDA #>ZR2
+        STA ZERET+1
+        LDX #0             ; check the address pattern
+ZR1:    TXA
+        EOR ZPAGE
+        EOR ZSEED
+        STA ZEXPV
+Z2:     LDA $0100,X
+        CMP ZEXPV
+        BEQ ZR2
+        JMP ZERR
+ZR2:    INX
+        BNE ZR1
+        JMP ZNEXT
+
+ZOP3:   LDA ZW             ; fill
+        LDX #0
+Z3:     STA $0100,X
+        INX
+        BNE Z3
+        JMP ZNEXT
+
+ZOP4:   LDA #<ZU2          ; up: read and check, then write
+        STA ZERET
+        LDA #>ZU2
+        STA ZERET+1
+        LDX #0
+Z4:     LDA $0100,X
+        CMP ZEXPV
+        BEQ ZU2
+        JMP ZERR
+ZU2:    LDA ZW
+Z5:     STA $0100,X
+        INX
+        BNE Z4
+        JMP ZNEXT
+
+ZOP5:   LDA #<ZD2          ; down
+        STA ZERET
+        LDA #>ZD2
+        STA ZERET+1
+        LDX #$FF
+Z6:     LDA $0100,X
+        CMP ZEXPV
+        BEQ ZD2
+        JMP ZERR
+ZD2:    LDA ZW
+Z7:     STA $0100,X
+        DEX
+        CPX #$FF
+        BNE Z6
+        JMP ZNEXT
+
+ZOP6:   LDA #<ZV2          ; verify
+        STA ZERET
+        LDA #>ZV2
+        STA ZERET+1
+        LDX #0
+Z8:     LDA $0100,X
+        CMP ZEXPV
+        BEQ ZV2
+        JMP ZERR
+ZV2:    INX
+        BNE Z8
+        JMP ZNEXT
+
+; A = read, ZEXPV = expected, X = offset: record into ZBLK, keep X, return through ZERET
+ZERR:   STA ZRV
+        EOR ZEXPV
+        STA ZXR
+        ORA ZBITS
+        STA ZBITS
+        LDA ZXR
+        AND #$0F
+        BEQ ZE1
+        INC ZC0
+        BNE ZE1
+        INC ZC0+1
+        BNE ZE1
+        DEC ZC0
+        DEC ZC0+1
+ZE1:    LDA ZXR
+        AND #$F0
+        BEQ ZE2
+        INC ZC1
+        BNE ZE2
+        INC ZC1+1
+        BNE ZE2
+        DEC ZC1
+        DEC ZC1+1
+ZE2:    LDA ZFV
+        BNE ZE3
+        INC ZFV
+        STX ZFAD
+        LDA ZPAGE
+        STA ZFAD+1
+        LDA ZEXPV
+        STA ZFWR
+        LDA ZRV
+        STA ZFRD
+ZE3:    JMP (ZERET)
+
 ; ---------------------------------------------------------------- relocation
-; A = destination page ($10 or $B0). Copies 16 pages, adds the page delta to every byte listed
-; in RTAB, and jumps to MAINLOOP in the new copy.
+; A = destination page ($10 or $A0). Copies 32 pages, adds the page delta to every byte listed in RTAB,
+; and jumps to MAINLOOP in the new copy.
 RELOC:  STA DSTH
         SEC
         SBC #>BASE
@@ -424,7 +781,7 @@ RELOC:  STA DSTH
         STZ PP
         LDA DSTH
         STA PP+1
-        LDX #16
+        LDX #32
         LDY #0
 RC1:    LDA (PTR),Y
         STA (PP),Y
@@ -467,253 +824,11 @@ RPD:    LDA #<MAINLOOP
         STA JV+1
         JMP ($19)
 
-; ---------------------------------------------------------------- the tests
-; Test pages LOP..HIP-1 of the current region. C=1 if stopped by a key.
-TESTRGN:
-        LDX REGION
-        LDA RLO,X
-        STA LOP
-        LDA RHI,X
-        STA HIP
-        LDA SEED
-        STA SEEDZ
-        JSR EWADDR
-        BCS TRX
-        JSR ERADDR
-        BCS TRX
-        LDA PASSKIND
-        BEQ TRX            ; quick pass: address test only (C=0)
-        STZ PA
-        LDA #$FF
-        STA PB
-        JSR MARCH
-        BCS TRX
-        LDA #$55
-        STA PA
-        LDA #$AA
-        STA PB
-        JSR MARCH
-TRX:    RTS
-
-; March C-: w(a); up r(a)w(b); up r(b)w(a); down r(a)w(b); down r(b)w(a); r(a)
-MARCH:  LDA PA
-        STA WV
-        JSR EFILL
-        BCS MRX
-        LDA PA
-        STA EXP
-        LDA PB
-        STA WV
-        JSR EUP
-        BCS MRX
-        LDA PB
-        STA EXP
-        LDA PA
-        STA WV
-        JSR EUP
-        BCS MRX
-        LDA PA
-        STA EXP
-        LDA PB
-        STA WV
-        JSR EDOWN
-        BCS MRX
-        LDA PB
-        STA EXP
-        LDA PA
-        STA WV
-        JSR EDOWN
-        BCS MRX
-        LDA PA
-        STA EXP
-        JSR EVER
-MRX:    RTS
-
-; write the address pattern: low ^ high ^ seed
-EWADDR: STZ PTR
-        LDA LOP
-        STA PTR+1
-EWA1:   LDY #0
-EWA2:   TYA
-        EOR PTR+1
-        EOR SEEDZ
-        STA (PTR),Y
-        INY
-        BNE EWA2
-        JSR KEYCHK
-        BCS EWAX
-        INC PTR+1
-        LDA PTR+1
-        CMP HIP
-        BNE EWA1
-        CLC
-EWAX:   RTS
-
-; read and check the address pattern
-ERADDR: STZ PTR
-        LDA LOP
-        STA PTR+1
-ERA1:   LDY #0
-ERA2:   TYA
-        EOR PTR+1
-        EOR SEEDZ
-        STA EXP
-        LDA (PTR),Y
-        CMP EXP
-        BEQ ERA3
-        JSR ERRREC
-ERA3:   INY
-        BNE ERA2
-        JSR KEYCHK
-        BCS ERAX
-        INC PTR+1
-        LDA PTR+1
-        CMP HIP
-        BNE ERA1
-        CLC
-ERAX:   RTS
-
-EFILL:  STZ PTR
-        LDA LOP
-        STA PTR+1
-EFI1:   LDY #0
-        LDA WV
-EFI2:   STA (PTR),Y
-        INY
-        BNE EFI2
-        JSR KEYCHK
-        BCS EFIX
-        INC PTR+1
-        LDA PTR+1
-        CMP HIP
-        BNE EFI1
-        CLC
-EFIX:   RTS
-
-; ascending: read and check EXP, then write WV
-EUP:    STZ PTR
-        LDA LOP
-        STA PTR+1
-EUP1:   LDY #0
-EUP2:   LDA (PTR),Y
-        CMP EXP
-        BEQ EUP3
-        JSR ERRREC
-EUP3:   LDA WV
-        STA (PTR),Y
-        INY
-        BNE EUP2
-        JSR KEYCHK
-        BCS EUPX
-        INC PTR+1
-        LDA PTR+1
-        CMP HIP
-        BNE EUP1
-        CLC
-EUPX:   RTS
-
-; descending: the same from the top byte down
-EDOWN:  STZ PTR
-        LDA HIP
-        STA PTR+1
-        DEC PTR+1
-EDN1:   LDY #$FF
-EDN2:   LDA (PTR),Y
-        CMP EXP
-        BEQ EDN3
-        JSR ERRREC
-EDN3:   LDA WV
-        STA (PTR),Y
-        DEY
-        CPY #$FF
-        BNE EDN2
-        JSR KEYCHK
-        BCS EDNX
-        DEC PTR+1
-        LDA PTR+1
-        CMP LOP
-        BCS EDN1
-        CLC
-EDNX:   RTS
-
-EVER:   STZ PTR
-        LDA LOP
-        STA PTR+1
-EVE1:   LDY #0
-EVE2:   LDA (PTR),Y
-        CMP EXP
-        BEQ EVE3
-        JSR ERRREC
-EVE3:   INY
-        BNE EVE2
-        JSR KEYCHK
-        BCS EVEX
-        INC PTR+1
-        LDA PTR+1
-        CMP HIP
-        BNE EVE1
-        CLC
-EVEX:   RTS
-
-; A = value read at (PTR),Y, EXP = expected. Counts per chip (bits 0-3, bits 4-7) and speed,
-; ORs the failed bits, keeps the first failure. Keeps Y.
-ERRREC: PHX
-        STA RV
-        EOR EXP
-        STA XR
-        ORA BITSM
-        STA BITSM
-        LDA SPIDX
-        ASL A
-        TAX
-        LDA XR
-        AND #$0F
-        BEQ ER1
-        JSR INC16X
-ER1:    LDA XR
-        AND #$F0
-        BEQ ER2
-        TXA
-        CLC
-        ADC #6
-        TAX
-        JSR INC16X
-ER2:    LDA FIRSTV
-        BNE ER3
-        INC FIRSTV
-        STY FADDR
-        LDA PTR+1
-        STA FADDR+1
-        LDA EXP
-        STA FWR
-        LDA RV
-        STA FRD
-        LDA SPIDX
-        STA FSPD
-ER3:    PLX
-        RTS
-
-INC16X: INC ERRS,X         ; saturates at 65535
-        BNE IX1
-        INC ERRS+1,X
-        BNE IX1
-        DEC ERRS,X
-        DEC ERRS+1,X
-IX1:    RTS
-
-KEYCHK: LDA $C000
-        BPL KC1
-        STA $C010
-        SEC
-        RTS
-KC1:    CLC
-        RTS
-
 ; ---------------------------------------------------------------- results screen
 SHOWSTAT:
         JSR HOME
         JSR PRINTI
-        .aschi "RAMDIAG M1  "
+        .aschi "RAMDIAG M2  "
         .byte 0
         JSR PRMODEL
         JSR PRINTI
@@ -748,21 +863,14 @@ SH2:    JSR CROUT
         LDX SPIDX
         JSR PRSPD
         JSR PRINTI
-        .aschi " MAIN $"
+        .aschi "  "
         .byte 0
+        LDA #<RNAMES
+        STA PP
+        LDA #>RNAMES
+        STA PP+1
         LDX REGION
-        LDA RLO,X
-        JSR PRBYTE
-        JSR PRINTI
-        .aschi "00-$"
-        .byte 0
-        LDX REGION
-        LDA RHI,X
-        DEC A
-        JSR PRBYTE
-        JSR PRINTI
-        .aschi "FF"
-        .byte 0
+        JSR PRNTH
 SH3:    JSR PRINTI
         .byte $8D,$8D
         .aschi "CHIP         "
@@ -782,15 +890,24 @@ SH4:    PHX
         JSR NSPEEDS
         BCC SH4
         JSR CROUT
-        LDX #0             ; rows: main bits 0-3, main bits 4-7
+        LDX #0             ; rows: main 0-3, main 4-7, aux 0-3, aux 4-7
 SH5:    PHX
+        CPX #2
+        BCS SH5A
         JSR PRINTI
         .aschi "MAIN "
         .byte 0
+        BRA SH5B
+SH5A:   JSR PRINTI
+        .aschi "AUX  "
+        .byte 0
+SH5B:   PLX
+        PHX
         JSR PRCHIP
         PLX
         PHX
         TXA
+        AND #1
         BNE SH6
         JSR PRINTI
         .aschi " 0-3"
@@ -811,12 +928,12 @@ SH9:    PLY
         PLX
         PHX
         PHY
-        TXA                ; counter index = (nib*3 + speed)*2
+        TXA                ; counter index = (row*3 + speed)*2
         ASL A
         STA T0
         TXA
         CLC
-        ADC T0             ; nib*3
+        ADC T0
         STA T0
         TYA
         CLC
@@ -844,26 +961,40 @@ SH10:   PLY
         JSR CROUT
         PLX
         INX
-        CPX #2
-        BNE SH5
-        JSR PRINTI
-        .aschi "AUX: NOT TESTED IN THIS VERSION"
-        .byte $8D,$8D
-        .aschi "FAILED BITS: $"
+        CPX #4
+        BEQ SH5X
+        JMP SH5
+SH5X:   JSR PRINTI
+        .byte $8D
+        .aschi "FAILED BITS: MAIN $"
         .byte 0
         LDA BITSM
+        JSR PRBYTE
+        JSR PRINTI
+        .aschi "  AUX $"
+        .byte 0
+        LDA BITSM+1
         JSR PRBYTE
         JSR CROUT
         LDA FIRSTV
         BNE SH11
         JSR PRINTI
         .aschi "NO ERRORS"
-        .byte 0
-        BRA SH12
+        .byte $8D,0
+        JMP SH12
 SH11:   JSR PRINTI
-        .aschi "FIRST $"
+        .aschi "FIRST ERROR: "
         .byte 0
-        LDA FADDR+1
+        LDA FBANK
+        BNE SH11A
+        JSR PRINTI
+        .aschi "MAIN $"
+        .byte 0
+        BRA SH11B
+SH11A:  JSR PRINTI
+        .aschi "AUX $"
+        .byte 0
+SH11B:  LDA FADDR+1
         JSR PRBYTE
         LDA FADDR
         JSR PRBYTE
@@ -872,18 +1003,41 @@ SH11:   JSR PRINTI
         .byte 0
         LDX FSPD
         JSR PRSPD
+        JSR CROUT
+        LDA FTAG
+        BPL SH11C
         JSR PRINTI
-        .aschi " WROTE "
+        .aschi "CODE FETCH: WANTED "
         .byte 0
-        LDA FWR
+        BRA SH11D
+SH11C:  JSR PRINTI
+        .aschi "WROTE "
+        .byte 0
+SH11D:  LDA FWR
         JSR PRBYTE
+        LDA FTAG
+        BPL SH11E
         JSR PRINTI
+        .aschi " GOT "
+        .byte 0
+        BRA SH11F
+SH11E:  JSR PRINTI
         .aschi " READ "
         .byte 0
-        LDA FRD
+SH11F:  LDA FRD
         JSR PRBYTE
-SH12:   JSR PRINTI
-        .byte $8D,$8D,0
+        LDA FTAG
+        AND #3
+        BEQ SH11G
+        PHA
+        JSR PRINTI
+        .aschi " LC BANK "
+        .byte 0
+        PLA
+        ORA #$B0
+        JSR COUT
+SH11G:  JSR CROUT
+SH12:   JSR CROUT
         LDA MODE
         BNE SH13
         JSR PRINTI
@@ -963,7 +1117,7 @@ PRSPD:  LDA #<SNAMES
         STA PP+1
         BRA PRNTH
 
-; chip name for main bits 0-3 (X=0) or 4-7 (X=1) on this model
+; chip name for row X (0 main bits 0-3, 1 main 4-7, 2 aux 0-3, 3 aux 4-7) on this model
 PRCHIP: LDA MODEL
         ASL A
         ASL A
@@ -1067,12 +1221,25 @@ GETKEY: LDA $C000
 GK1:    RTS
 
 ; ---------------------------------------------------------------- tables
+NREG = 7
 VSTR:   .aschi "Version "
 FCODE:  .byte $00,$40,$80,$C0
 SPCODE: .byte $00,$80,$C0
-NEEDH:  .byte $10,$B0
-RLO:    .byte $20,$02
-RHI:    .byte $C0,$B0
+; per region: handler type, bank, slot needed ($00 either), pages (types 0 and 3)
+RTYPE:  .byte 0,0,1,2,2,1,3
+RBANK:  .byte 0,0,0,0,1,1,1
+NEEDH:  .byte $10,$A0,0,0,0,0,0
+RLO:    .byte $30,$02,0,0,0,0,$02
+RHI:    .byte $C0,$A0,0,0,0,0,$C0
+; language card parts: switch (0 bank 2, 1 bank 1), pages, first-error tag
+SUBSW:  .byte 0,1,1
+SUBLO:  .byte $D0,$D0,$E0
+SUBHI:  .byte $E0,$E0,$00
+SUBTAG: .byte 2,1,0
+; zero page/stack sequence: op (1 write address, 2 check address, 3 fill, 4 up, 5 down, 6 verify), read, write
+ZSOP:   .byte 1,2,3,4,4,5,5,6,3,4,4,5,5,6,0
+ZSR:    .byte 0,0,0,$00,$FF,$00,$FF,$00,0,$55,$AA,$55,$AA,$55,0
+ZSW:    .byte 0,0,$00,$FF,$00,$FF,$00,0,$55,$AA,$55,$AA,$55,0,0
 DLO:    .byte $10,$E8,$64,$0A,$01
 DHI:    .byte $27,$03,$00,$00,$00
 MNAMES: .aschi "ORIGINAL LASER 128"
@@ -1097,6 +1264,20 @@ SNAMES: .aschi "1 MHZ"
         .byte 0
         .aschi "3.6 MHZ"
         .byte 0
+RNAMES: .aschi "MAIN $3000-$BFFF"
+        .byte 0
+        .aschi "MAIN $0200-$9FFF"
+        .byte 0
+        .aschi "MAIN LANGUAGE CARD"
+        .byte 0
+        .aschi "MAIN $0000-$01FF"
+        .byte 0
+        .aschi "AUX $0000-$01FF"
+        .byte 0
+        .aschi "AUX LANGUAGE CARD"
+        .byte 0
+        .aschi "AUX $0200-$BFFF"
+        .byte 0
 ; per model: main bits 0-3, main bits 4-7, aux bits 0-3, aux bits 4-7 (machines.md)
 CHIPS:  .aschi "U65 U66 U67 U68 "
         .aschi "U36 U35 U39 U40 "
@@ -1116,6 +1297,31 @@ LOOPF:  .byte 1
 SEED:   .byte 0
 SPIDX:  .byte 0
 MODE:   .byte 0            ; 0 running, 1 done, 2 stopped
+BANKV:  .byte 0            ; bank of the region being tested
+ZTAG:   .byte 0            ; first-error tag for it (1, 2: language card bank)
+SUBI:   .byte 0
+MTMP:   .byte 0
+; zero page/stack test state (all outside pages 0 and 1)
+ZSEED:  .byte 0
+ZKIND:  .byte 0
+ZPAGE:  .byte 0
+ZSTEP:  .byte 0
+ZOP:    .byte 0
+ZW:     .byte 0
+ZEXPV:  .byte 0
+ZRV:    .byte 0
+ZXR:    .byte 0
+ZERET:  .res 2
+; results of one region, same layout as EBLK
+ZBLK:
+ZC0:    .res 2
+ZC1:    .res 2
+ZBITS:  .byte 0
+ZFV:    .byte 0
+ZFAD:   .res 2
+ZFWR:   .byte 0
+ZFRD:   .byte 0
+ZFX:    .byte 0
 ; cleared by RUN (RESN bytes from ERRS)
 ERRS:   .res 24            ; 16-bit counts, index (bank*2+nibble)*3+speed
 BITSM:  .res 2             ; failed bits: main, aux
@@ -1125,8 +1331,11 @@ FADDR:  .res 2
 FWR:    .byte 0
 FRD:    .byte 0
 FSPD:   .byte 0
+FBANK:  .byte 0
+FTAG:   .byte 0            ; bit 7: execution test; 1, 2: language card bank
 PASSN:  .res 2
 PASSKIND: .byte 0
 REGION: .byte 0
+STOPF:  .byte 0
 RESEND:
-RESN = 39
+RESN = 42

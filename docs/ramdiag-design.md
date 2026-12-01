@@ -5,6 +5,12 @@ speed**, so a fault like the 128EX's slow DRAM (fine at 1 and 2.3 MHz, wrong at 
 `cstodd/Laser128-ROMHacks` `docs/laser128ex-3.6mhz-fault.md`) shows up in minutes, not days.
 Nothing here is built yet; this is the plan to review before writing code.
 
+## Status (2026-12-01)
+Milestone 1 (main RAM) ran on all four machines; milestone 2 (all 128K, execution test) is built and
+model-checked. Details and the model checks: `software/ramdiag/README.md`. Changes from the plan below: the
+slots are 8K (`$1000`, `$A000`), and the aux `$0200–$BFFF` test runs from the **main language card** as planned,
+as a separately assembled copy of the test engine (the kernel).
+
 ## Settled since the draft (2026-12-01)
 - **Chip maps for all four models** (`machines.md`): original U65/U66 main, U67/U68 aux (Tech Ref v1); New Laser
   128 U36/U35 main, U39/U40 aux; 128EX U8/U9 main, U7/U10 aux (Tech Ref v2); EX/2 as the 128EX (inferred from

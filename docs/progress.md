@@ -10,7 +10,7 @@ for the first program, **RAMDIAG** (`docs/ramdiag-design.md`). No program code y
 | Part | Status |
 |---|---|
 | Tools (`software/`, `tools/`) | copied from Laser128-ROMHacks; import cleanly |
-| Machine facts (`docs/machines.md`) | RAM chips known on all four; bit/bank map: New 128 and 128EX (Tech Ref), EX/2 (inferred), original (unknown) |
+| Machine facts (`docs/machines.md`) | RAM chip maps for all four: original (Tech Ref v1), New 128 and 128EX (Tech Ref v2), EX/2 (inferred from the 128EX) |
 | C019TEST (`software/c019test/`) | built (CRC32 8f73b24a); works on all four machines (83%; EX/2 76–77%) |
 | RAMDIAG | designed, not started |
 
@@ -21,9 +21,9 @@ for the first program, **RAMDIAG** (`docs/ramdiag-design.md`). No program code y
    refitted: RAMDIAG must report errors at 3.6 MHz only, in the right chips.
 
 ## Open questions
-- RAM chip map for the original Laser 128: the chips are U65–U68, but which is main/aux and which bits is not known
-  (no schematic). EX/2: which chip holds which bits is inferred from the 128EX, not confirmed.
-- What the original Laser 128's daughterboard (PLL + counters + 14.318 MHz crystal) is for (`machines.md`).
+- EX/2: which chip holds which bits is inferred from the 128EX, not confirmed (no EX/2 schematic).
+- Do the New Laser 128, 128EX and EX/2 keep the original's 64-cycle, 266-line frame? (Only affects the expected
+  frame counts RAMDIAG prints, not detection.)
 
 ## Decisions
 - Accelerator detection (2026-12-01): time one frame on `$C019` at 2.3 MHz, the same test VTech's ROMs 3.5–6.0

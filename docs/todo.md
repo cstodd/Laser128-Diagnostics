@@ -10,9 +10,7 @@ Checks only real machines can answer. Tick them off here and put the results in 
       - [x] Original Laser 128 S/N 59554: 83% ×3, "works like a VBL flag" (2026-12-01).
 - [x] 128EX/2 RAM photos (owner's Applefritter photos, 2026-12-01): U7–U10 and U35/U36, as on the 128EX.
 - [x] Original Laser 128 RAM photos (2026-12-01): U65–U68, TMM41464P-15, soldered.
-- [ ] *(later, optional)* Original Laser 128: which of U65–U68 is main/aux and bits 0–3/4–7 (no schematic). A
-      small disk that writes only one bank and one nibble, checked with the logic probe on each chip's data pins,
-      would tell; until then RAMDIAG names the bank and bits there, not the chip.
+- [x] Original Laser 128 chip map: answered from the owner's Tech Ref v1 (sheet E-9), no hardware check needed.
 - [x] EX/2 serial number: 1001583 (2026-12-01).
 - [x] New Laser 128 RAM U-numbers match the Tech Ref (U35, U36, U39, U40): owner's photo, 2026-12-01.
 - [ ] *(later)* Confirm the New Laser 128's `$C074` writes don't change the speed (RAMDIAG's detection screen will

@@ -22,7 +22,7 @@ tell a New Laser 128 from a 128EX**.
    speed-key routine at `$CE4F` in ROMs 3.5, 4.3 and 6.0 (chip offset `$0E4F`, main `$C800` bank) does exactly
    that, with a 12-cycle loop (`INX`/`BNE`/`INY`, `BIT $C019`, `BPL`/`BMI`), and stores the new speed in `$07FE`
    only if the count reaches `$700` (1792 loops, i.e. the CPU ran faster than about 1.26 × 1 MHz). If a frame is
-   17,030 cycles as on a //e (a guess for the Laser), one frame is about 1419 loops at 1 MHz and about 3260 at
+   17,024 cycles as on the original Laser 128 (Tech Ref v1; assumed for the others), one frame is about 1419 loops at 1 MHz and about 3260 at
    2.3 MHz. So on a New Laser 128 the check fails and the speed keys do nothing, which matches the owner's
    New Laser 128 (S/N 151202) with the 6.0X boot menu (`cstodd/Laser128-ROMHacks` `docs/boot-menu-research.md`).
    Called from `$FA0E` (speed keys at reset; chip `$3A0E`) and chip `$5645` (6.0). ROM 6.1 (EX/2) has no `$C019` test: it sets the
@@ -42,9 +42,10 @@ for high, then low, then counts one frame). Measured with C019TEST (`software/c0
 | Original Laser 128 S/N 59554 (ROM 2.7), 2026-12-01 | 83%, 83%, 83% | works like a VBL flag |
 
 The flag works on all four models. The original, the New Laser 128 and the 128EX read exactly 83%; the EX/2 reads
-76–77%. Both differ from the //e's 73%. If the Lasers have a //e-length frame (262 lines; a guess), the flag is low
-for about 45 lines on the first three and about 61 on the EX/2, so the EX/2's video timing differs from the others.
-Why is not known. It doesn't matter for timing: only the edges are used.
+76–77%. Both differ from the //e's 73%. The original has 266 lines per field (Tech Ref v1, below), so the flag is
+low for about 45 of 266 lines there; the others probably share that frame (a guess), which would make it about 62
+lines on the EX/2. So the EX/2's video timing differs from the others; why is not known. It doesn't matter for
+timing: only the edges are used.
 
 ## System RAM chips
 Each 64K bank is two 64K × 4 DRAMs (18-pin, 4464 / 41464 type): one holds data bits 0–3, the other bits 4–7. So
@@ -52,7 +53,7 @@ Each 64K bank is two 64K × 4 DRAMs (18-pin, 4464 / 41464 type): one holds data 
 
 | Model | Main bits 0–3 | Main bits 4–7 | Aux bits 0–3 | Aux bits 4–7 | Source |
 |---|---|---|---|---|---|
-| Original Laser 128 | ? | ? | ? | ? | not in the Tech Ref v2. Owner's photo: the chips are **U65, U66, U67, U68**; which is main or aux, and which holds bits 0–3 or 4–7, is **not known** (no schematic). Guess, by analogy with the New Laser 128 (back pair main): U65/U66 main, U67/U68 aux |
+| Original Laser 128 | **U65** | **U66** | **U67** | **U68** | Tech Ref **v1** sheet E-9 (PDF page 209): U65 IO1–4 = MD0–3, U66 = MD4–7 (both on MCAS), U67 = AD0–3, U68 = AD4–7 (both on ACAS1); Fig 4.18 and §8.4 (printed p. 124): main on MCAS, aux on ACAS, common RAS. `docs/ref/orig128-system-ram-e9.webp`, `orig128-ram-block-fig4-18.png`. Chips confirmed by the owner's photo |
 | New Laser 128 | **U36** | **U35** | **U39** | **U40** | Tech Ref v2 D-93 ("New Laser 128 sheet 3 of 6"): U36 MRD0–3, U35 MRD4–7, U39 ARD0–3, U40 ARD4–7; buffers U42 (main, MAINOE), U43 (aux, AUXOE); `docs/ref/new128-system-ram-d93.png`. **Board confirmed** on S/N 151202 (owner's photo) |
 | 128EX | **U8** | **U9** | **U7** | **U10** | Tech Ref v2 D-100 (128EX sheet 2): U8 D0–3 and U9 D4–7 on RCAS; U7 D0–3 and U10 D4–7 on ACAS (A = aux, as the New 128 sheet labels it); buffer U17; `docs/ref/128ex-system-ram-d100.png`. Service text (D-88): "U7, U8, U9 and U10 are the system RAM" |
 | 128EX/2 | U8 *(inferred)* | U9 *(inferred)* | U7 *(inferred)* | U10 *(inferred)* | not in the Tech Ref v2. Owner's photos show the 128EX's U-numbers in the 128EX's places (main RAM U7–U10, video RAM U35/U36, disk RAM U37), so the 128EX map is assumed; which chip holds which bits is **not confirmed** (a real fault, or the EX/2 schematic, would confirm it) |
@@ -67,14 +68,16 @@ Hardware notes:
   Between them and the ports is J13, a 30-pin "MEM. EXP. CON." header found only on this board, with no mounting
   provision for a card; whether a card was ever sold for it is not known. The "CHAR GEN" video ROM
   (VT27-0430-0) is socketed by the owner (for the Quad Hi-Res dump), not originally.
-  A **daughterboard** (702052C, 35-2103-07) sits on the main board: four 74HCT163 (4-bit counters, U53–U56), an
-  NE564N (phase-locked loop, U59), an SN74S04N (U26), a 14.31818 MHz crystal (XTAL3) with a trimmer capacitor
-  (VC1), a zener, and a header J15 with pins marked F14M and XTAL; one wire leaves it. The main board has an
-  empty XTAL4 footprint nearby. Reading of the parts (a guess): a PLL-controlled 14.31818 MHz master-clock
-  oscillator (F14M, the //e's 14M) that replaces a plain crystal, with the counters dividing it down for the
-  PLL's comparison against an outside reference on the wire. The crystal is the NTSC frequency, so it is not a
-  PAL conversion (PAL needs about 17.73 MHz). What the reference is would tell why it was added: where the wire
-  goes, and a scope on F14M and on the NE564's inputs, would answer it.
+  The **daughterboard** (702052C, 35-2103-07) is the **NTSC clock board** (Tech Ref v1 §8.6, printed pp. 127–129,
+  Fig 8.10(a)): crystal oscillator XTAL3 (14.31818 MHz, U26 74S04, trimmer VC1), modulo-57 and modulo-56 dividers
+  (U53–U56, 74HCT163) and an NE564 PLL that together make the master clock **F14M = 14.31818 × 56/57 =
+  14.06698 MHz**. PAL models use a 17.73447 MHz crystal and modulo-5/modulo-4 dividers instead (F14M =
+  14.1875 MHz), so this is the region-specific part of the board, as the owner guessed. VC1 is the factory
+  "fine tuning" trimmer (§8.6.4: adjust only if characters shake). Why 56/57: the original Laser 128 has **64 CPU
+  cycles per line and 266 lines per field** (NTSC), not the //e's 65 × 262, and F14M is chosen so that each field
+  holds a whole number of colour-subcarrier cycles (§5.4.6, printed p. 70; `docs/ref/orig128-f14m-p70.webp`).
+  So on the original: CPU clock F14M/14 = **1.0048 MHz**, a field is **17,024 cycles** (//e: 17,030), about
+  59.0 Hz. Whether the later models keep 64 × 266 is not known.
 - 128EX/2 S/N 1001583 (owner's photos from an Applefritter thread, 2026-12-01:
   `docs/ref/ex2-board*.webp`): system RAM **U7–U10, socketed**, Toshiba (T logo) 18-pin, read by the owner as
   "TMM4164CP-12"; an 18-pin part is 64K × 4, so presumably a TMM41464-family -12 (120 ns). In a box marked "RAM"

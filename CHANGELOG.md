@@ -4,6 +4,8 @@ Newest first. Rule (see `CLAUDE.md`): add an entry at least every couple of hour
 session.
 
 ## 2026-12-01
+- **RAMDIAG M2 works on the 128EX** (S/N 1002869, CRC32 6c794ede, owner's run): all 128K at 1, 2.3 and 3.6 MHz,
+  4 full passes with no errors; status and results screens drawn correctly.
 - RAMDIAG M2: after a stop the owner saw the final results drawn badly (CRC32 800c42d2 on the 128EX). Likely cause
   (not proven): the tests overwrite zero page, the stack and the screen holes, where the ROM's output routines keep
   their state (the 6.0 ROM uses `$057B`/`$077B`, for example). RAMDIAG now has its own screen output and calls no

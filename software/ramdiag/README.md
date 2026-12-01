@@ -55,6 +55,14 @@ DONE.  ANY KEY: MENU
 CTRL-RESET: QUIT (RAM IS OVERWRITTEN)
 ```
 
+## Hardware results
+| Date | Build (disk CRC32) | Machine | Result |
+|---|---|---|---|
+| 2026-12-01 | M1 `403bd4c3` | 128EX S/N 1002869 | detected; frames 1417/1417/3248/4677; 4 full passes, main RAM, no errors |
+| 2026-12-01 | M1 `403bd4c3` | EX/2 S/N 1001583, New Laser 128 S/N 151202, original S/N 59554 (ROM 3.0X) | detected; 3 full passes each, no errors |
+| 2026-12-01 | M2 `800c42d2` | 128EX S/N 1002869 | ran; status unreadable while main `$0200–$9FFF` was tested, results drawn badly after a stop (both fixed) |
+| 2026-12-01 | M2 `6c794ede` | 128EX S/N 1002869 | all 128K at 1, 2.3 and 3.6 MHz; 4 full passes, no errors; status and results screen fine |
+
 ## Using it
 Boot `dist/RAMDIAG.po` from the FloppyEmu. The menu shows the model, the ROM version and the frame counts; press
 RETURN to start. Any key stops a looping run. Ctrl-Reset reboots (RAM has been overwritten, so there is nothing to

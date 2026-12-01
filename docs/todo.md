@@ -4,6 +4,8 @@ Checks only real machines can answer. Tick them off here and put the results in 
 (`machines.md`), with the machine's serial number.
 
 - [ ] **RAMDIAG milestone 2** (`software/ramdiag/dist/RAMDIAG.po`, CRC32 6c794ede) on each machine, 128EX first.
+      - [x] 128EX S/N 1002869 (2026-12-01): 4 full passes, no errors, screens fine.
+      - [ ] EX/2, New Laser 128, original.
       (800c42d2, the first M2 build, ran on the 128EX but left the status unreadable while main $0200-$9FFF
       was tested, because the screen is in it; the screen pages are now a short region of their own. Stopping
       it also drew the results badly: RAMDIAG now writes the screen itself instead of calling the ROM.)

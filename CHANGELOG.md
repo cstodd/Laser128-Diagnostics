@@ -4,6 +4,9 @@ Newest first. Rule (see `CLAUDE.md`): add an entry at least every couple of hour
 session.
 
 ## 2026-12-01
+- RAMDIAG M2 on the 128EX (owner, CRC32 800c42d2): it ran, but the status screen was garbage for long stretches:
+  the text screen is inside main `$0200–$9FFF`, one of the largest regions. Split it into `$0800–$9FFF` and a
+  short `$0200–$07FF` region, so the status is unreadable only for a few seconds per speed. New CRC32 72db408c.
 - **RAMDIAG milestone 2** (CRC32 800c42d2, model-checked only): all 128K at every speed in seven regions (main
   above/below the program, both language cards, main and aux zero page/stack with a stackless routine, aux
   `$0200–$BFFF` from a kernel in the main language card), plus the execution test (code fetched from every page);

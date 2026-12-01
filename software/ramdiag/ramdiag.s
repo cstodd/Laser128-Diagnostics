@@ -4,12 +4,13 @@
 ; Regions, tested in this order at each speed (RTYPE: 0 engine here, 1 language card, 2 zero page/stack,
 ; 3 aux via the kernel):
 ;   0 main $3000-$BFFF   (program in slot A, $1000-$2FFF)
-;   1 main $0200-$9FFF   (program in slot B, $A000-$BFFF)
-;   2 main language card ($D000 bank 2, $D000 bank 1, $E000-$FFFF)
-;   3 main $0000-$01FF   (no zero page, no stack: see ZPTEST)
-;   4 aux $0000-$01FF
-;   5 aux language card  (ALTZP on)
-;   6 aux $0200-$BFFF    (kernel in the main language card, RAMRD/RAMWRT on)
+;   1 main $0800-$9FFF   (program in slot B, $A000-$BFFF)
+;   2 main $0200-$07FF   (includes the text screen: short, so the status is garbage only briefly)
+;   3 main language card ($D000 bank 2, $D000 bank 1, $E000-$FFFF)
+;   4 main $0000-$01FF   (no zero page, no stack: see RGZP)
+;   5 aux $0000-$01FF
+;   6 aux language card  (ALTZP on)
+;   7 aux $0200-$BFFF    (kernel in the main language card, RAMRD/RAMWRT on)
 
 BASE:
 START:
@@ -1221,16 +1222,16 @@ GETKEY: LDA $C000
 GK1:    RTS
 
 ; ---------------------------------------------------------------- tables
-NREG = 7
+NREG = 8
 VSTR:   .aschi "Version "
 FCODE:  .byte $00,$40,$80,$C0
 SPCODE: .byte $00,$80,$C0
 ; per region: handler type, bank, slot needed ($00 either), pages (types 0 and 3)
-RTYPE:  .byte 0,0,1,2,2,1,3
-RBANK:  .byte 0,0,0,0,1,1,1
-NEEDH:  .byte $10,$A0,0,0,0,0,0
-RLO:    .byte $30,$02,0,0,0,0,$02
-RHI:    .byte $C0,$A0,0,0,0,0,$C0
+RTYPE:  .byte 0,0,0,1,2,2,1,3
+RBANK:  .byte 0,0,0,0,0,1,1,1
+NEEDH:  .byte $10,$A0,0,0,0,0,0,0
+RLO:    .byte $30,$08,$02,0,0,0,0,$02
+RHI:    .byte $C0,$A0,$08,0,0,0,0,$C0
 ; language card parts: switch (0 bank 2, 1 bank 1), pages, first-error tag
 SUBSW:  .byte 0,1,1
 SUBLO:  .byte $D0,$D0,$E0
@@ -1266,7 +1267,9 @@ SNAMES: .aschi "1 MHZ"
         .byte 0
 RNAMES: .aschi "MAIN $3000-$BFFF"
         .byte 0
-        .aschi "MAIN $0200-$9FFF"
+        .aschi "MAIN $0800-$9FFF"
+        .byte 0
+        .aschi "MAIN $0200-$07FF (SCREEN)"
         .byte 0
         .aschi "MAIN LANGUAGE CARD"
         .byte 0

@@ -12,8 +12,8 @@ for the first program, **RAMDIAG** (`docs/ramdiag-design.md`). No program code y
 | Tools (`software/`, `tools/`) | copied from Laser128-ROMHacks; import cleanly |
 | Machine facts (`docs/machines.md`) | RAM chip maps for all four: original (Tech Ref v1), New 128 and 128EX (Tech Ref v2), EX/2 (inferred from the 128EX) |
 | C019TEST (`software/c019test/`) | built (CRC32 8f73b24a); works on all four machines (83%; EX/2 76–77%) |
-| RAMDIAG (`software/ramdiag/`) | **milestone 2 built and model-checked** (CRC32 800c42d2): all 128K, all speeds, execution test. Not yet on hardware. Milestone 1 (CRC32 403bd4c3) worked on all four machines |
+| RAMDIAG (`software/ramdiag/`) | **milestone 2 built and model-checked** (CRC32 72db408c): all 128K, all speeds, execution test. Not yet on hardware. Milestone 1 (CRC32 403bd4c3) worked on all four machines |
 
 ## Next
-1. **Owner:** RAMDIAG milestone 2 (CRC32 800c42d2) on each machine, 128EX first (`docs/todo.md`).
+1. **Owner:** RAMDIAG milestone 2 (CRC32 72db408c) on each machine, 128EX first (`docs/todo.md`).
 2. Milestone 3: the diagnosis line, and anything the hardware runs turn up.

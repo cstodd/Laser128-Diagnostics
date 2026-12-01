@@ -190,7 +190,7 @@ def run(prog, sym, limit=60_000_000, **kw):
         for line in scr.split('\r'):
             assert len(line) <= 39, 'line too wide: %r' % line
     # every region's status line was shown (each region ran at least once)
-    for name in ('MAIN $3000-$BFFF', 'MAIN $0200-$9FFF', 'MAIN LANGUAGE CARD', 'MAIN $0000-$01FF',
+    for name in ('MAIN $3000-$BFFF', 'MAIN $0800-$9FFF', 'MAIN $0200-$07FF', 'MAIN LANGUAGE CARD', 'MAIN $0000-$01FF',
                  'AUX $0000-$01FF', 'AUX LANGUAGE CARD', 'AUX $0200-$BFFF'):
         assert name in text or 'STOPPED' in res, name
     return m, menu, res
@@ -251,14 +251,14 @@ def chainf(*fs):
 
 def checks(prog, sym, loader_len):
     def small(p):
-        """Shrink the regions so the model runs fast: main A $3E-$43, B $0E-$21 (includes slot A),
+        """Shrink the regions so the model runs fast: main A $3E-$43, B $0E-$21 (includes slot A), $02-$07,
         language card $D0-$D1 (both banks) and $FE-$FF, aux $40-$45."""
         p = bytearray(p)
         def put(label, vals):
             o = loader_len + sym[label] - ORG_A
             p[o:o + len(vals)] = bytes(vals)
-        put('RLO', [0x3E, 0x0E, 0, 0, 0, 0, 0x40])
-        put('RHI', [0x44, 0x22, 0, 0, 0, 0, 0x46])
+        put('RLO', [0x3E, 0x0E, 0x02, 0, 0, 0, 0, 0x40])
+        put('RHI', [0x44, 0x22, 0x08, 0, 0, 0, 0, 0x46])
         put('SUBLO', [0xD0, 0xD0, 0xFE])
         put('SUBHI', [0xD2, 0xD2, 0x00])
         return bytes(p)

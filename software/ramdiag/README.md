@@ -8,12 +8,13 @@ A bootable RAM test for the Laser 128 family that names the failing chip and run
   `$C074` setting (`$00`, `$40`, `$80`, `$C0`). Accelerator = count at `$80` ≥ `$700`, VTech's own rule.
 - **Menu:** **S** speeds (all / one; accelerated machines only), **T** quick then full / quick only, **L** loop
   on/off, **RETURN** start.
-- **Tests all 128K of system RAM** at each selected speed, in seven regions:
+- **Tests all 128K of system RAM** at each selected speed, in eight regions:
 
   | Region | How |
   |---|---|
   | main `$3000–$BFFF` | program in slot A (`$1000–$2FFF`) |
-  | main `$0200–$9FFF` | program moved to slot B (`$A000–$BFFF`) |
+  | main `$0800–$9FFF` | program moved to slot B (`$A000–$BFFF`) |
+  | main `$0200–$07FF` | short, because it holds the text screen: the status is garbage only for those seconds |
   | main language card | `$D000` bank 2, `$D000` bank 1, `$E000–$FFFF` |
   | main `$0000–$01FF` | a routine that uses no zero page and no stack |
   | aux `$0000–$01FF` | the same with ALTZP on |
@@ -24,7 +25,7 @@ A bootable RAM test for the Laser 128 family that names the failing chip and run
   **execution test**: each page of every region except zero page and stack is filled with 127 `EOR #` instructions
   and an `RTS`, then called, and the result checked. Wrong instruction fetches give a wrong result, which is counted
   like a data error and marked **CODE FETCH**. A fetch error can also crash the machine: the screen then still
-  shows the region and speed being tested (except while main `$0200–$9FFF`, which includes the screen, is tested).
+  shows the region and speed being tested (except during the short main `$0200–$07FF` region, the screen itself).
 - **Results:** errors per chip (main/aux × bits 0–3/4–7) and speed, failed bits per bank, and the first failure
   (bank, address, speed, written/read, language-card bank or code fetch).
 - Not yet: the diagnosis line (milestone 3).

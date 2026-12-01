@@ -28,6 +28,10 @@ A bootable RAM test for the Laser 128 family that names the failing chip and run
   shows the region and speed being tested (except during the short main `$0200–$07FF` region, the screen itself).
 - **Results:** errors per chip (main/aux × bits 0–3/4–7) and speed, failed bits per bank, and the first failure
   (bank, address, speed, written/read, language-card bank or code fetch).
+- **Screen output without the ROM:** the tests overwrite zero page, the stack and the screen holes, where the
+  ROM's output routines keep their state, so RAMDIAG writes characters into text page 1 itself (`HOME`, `COUT`,
+  `PRBYTE` in `ramdiag.s`) and never calls the ROM. The model checks compare the model's text page with the
+  printed results.
 - Not yet: the diagnosis line (milestone 3).
 
 Model output for a 128EX with main language-card bank 1 bit 0 stuck low and aux `$4100–$41FF` bit 6 wrong at

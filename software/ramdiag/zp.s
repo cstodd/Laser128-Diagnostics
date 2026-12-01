@@ -30,11 +30,4 @@ XR = $FB           ; read XOR expected
 PA = $FC           ; March pattern a
 PB = $FD           ; March pattern b
 PADF = $FE         ; PRDEC: 1 = pad to 5 characters
-
-HOME = $FC58
-COUT = $FDED
-CROUT = $FD8E
-PRBYTE = $FDDA
-INIT = $FB2F
-SETKBD = $FE89
-SETVID = $FE93
+SCRP = $E0          ; 2: screen pointer (own output routine; RAMDIAG never calls the ROM)

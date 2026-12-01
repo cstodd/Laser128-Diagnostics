@@ -30,13 +30,8 @@ START:
         LDA $03F3          ; spoil the power-up byte: Ctrl-Reset reboots
         EOR #$5A
         STA $03F4
-        JSR REINIT
         JSR DETECT
         JMP MENU
-
-REINIT: JSR INIT
-        JSR SETKBD
-        JMP SETVID
 
 ; ---------------------------------------------------------------- detection
 DETECT:
@@ -347,7 +342,6 @@ AFTER:  LDX #$FF
         STA $C004
         STA $C008
         LDA $C082
-        JSR REINIT
         JSR SLOW
         LDA STOPF
         BNE STOPPED
@@ -1069,6 +1063,66 @@ NSPEEDS:
 NP1:    CPX #3
 NP2:    RTS                ; CPX sets C when X >= limit
 
+; ---------------------------------------------------------------- screen output
+; Written straight into text page 1. The tests overwrite zero page, the stack and the screen holes, where
+; the ROM's output routines keep their state, so RAMDIAG never calls the ROM. COUT keeps A, X and Y.
+HOME:   LDA $C051          ; text, page 1, 40 columns, primary characters
+        LDA $C054
+        STA $C00C
+        STA $C000
+        STA $C00E
+        LDX #0
+        LDA #$A0
+HM1:    STA $0400,X
+        STA $0500,X
+        STA $0600,X
+        STA $0700,X
+        INX
+        BNE HM1
+        STZ CROW
+        STZ CCOL
+        RTS
+
+CROUT:  LDA #$8D
+COUT:   PHA
+        PHY
+        CMP #$8D
+        BEQ CO2
+        LDY CROW
+        CPY #24
+        BCS CO3            ; below the screen: dropped
+        PHA
+        LDA ROWLO,Y
+        STA SCRP
+        LDA ROWHI,Y
+        STA SCRP+1
+        PLA
+        LDY CCOL
+        STA (SCRP),Y
+        INC CCOL
+        LDA CCOL
+        CMP #40
+        BCC CO3
+CO2:    STZ CCOL
+        INC CROW
+CO3:    PLY
+        PLA
+        RTS
+
+PRBYTE: PHA
+        LSR A
+        LSR A
+        LSR A
+        LSR A
+        JSR PRHEX
+        PLA
+        AND #$0F
+PRHEX:  ORA #$B0
+        CMP #$BA
+        BCC PH1
+        ADC #6             ; C=1: +7, "A"-"F"
+PH1:    JMP COUT
+
 ; ---------------------------------------------------------------- printing helpers
 PRINTI: PLA                ; print the zero-terminated string after the JSR
         STA PP
@@ -1241,6 +1295,10 @@ SUBTAG: .byte 2,1,0
 ZSOP:   .byte 1,2,3,4,4,5,5,6,3,4,4,5,5,6,0
 ZSR:    .byte 0,0,0,$00,$FF,$00,$FF,$00,0,$55,$AA,$55,$AA,$55,0
 ZSW:    .byte 0,0,$00,$FF,$00,$FF,$00,0,$55,$AA,$55,$AA,$55,0,0
+ROWLO:  .byte $00,$80,$00,$80,$00,$80,$00,$80,$28,$A8,$28,$A8,$28,$A8,$28,$A8
+        .byte $50,$D0,$50,$D0,$50,$D0,$50,$D0
+ROWHI:  .byte $04,$04,$05,$05,$06,$06,$07,$07,$04,$04,$05,$05,$06,$06,$07,$07
+        .byte $04,$04,$05,$05,$06,$06,$07,$07
 DLO:    .byte $10,$E8,$64,$0A,$01
 DHI:    .byte $27,$03,$00,$00,$00
 MNAMES: .aschi "ORIGINAL LASER 128"
@@ -1289,6 +1347,8 @@ CHIPS:  .aschi "U65 U66 U67 U68 "
         .aschi "                "
 
 ; ---------------------------------------------------------------- state (moves with the code)
+CROW:   .byte 0            ; output position
+CCOL:   .byte 0
 MODEL:  .byte 0            ; 0 original, 1 New 128, 2 128EX, 3 EX/2, 4 unknown
 HASREG: .byte 0
 ACCEL:  .byte 0

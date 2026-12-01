@@ -99,10 +99,9 @@ class Laser(Sim):
         s.intcx, s.t, s.speed, s.c074 = False, 0.0, 1.0, []
         s.ramrd = s.ramwrt = s.altzp = False
         s.stops = {}
+        s.putc = set()
         s.lcread, s.lcwrite, s.lcbank, s.prewrite = False, False, 2, False
         s.lc = {(b, k): bytearray(65536) for b in (0, 1) for k in (1, 2, 3)}
-        for a in (0xFB2F, 0xFE89, 0xFE93):          # INIT, SETKBD, SETVID: nothing to model
-            s.main[a] = 0x60
 
     def where(s, a, write=False):
         """(memory, bank, lc) for a data access to a < $C000 or >= $D000; memory None = ROM / no write."""
@@ -121,6 +120,8 @@ class Laser(Sim):
     def zpm(s): return s.aux if s.altzp else s.main
 
     def code(s, pc):
+        if pc in s.putc:                            # RAMDIAG's own COUT: log the character too
+            s.out.append('\r' if s.a == 0x8D else chr(s.a & 0x7F))
         mem, b, k = s.where(pc)
         if pc in s.stops and bytes(mem[pc:pc + 3]) == s.stops[pc]:
             raise Done(pc)                          # only when RESULTWAIT's own code is there (the
@@ -173,6 +174,7 @@ class Laser(Sim):
 
 def run(prog, sym, limit=60_000_000, **kw):
     m = Laser(prog, **kw)
+    m.putc = {sym['COUT'], sym['COUT'] - ORG_A + ORG_B}
     o = HDR + sym['RESULTWAIT'] - ORG_A
     for slot in (ORG_A, ORG_B):                       # JSR GETKEY, relocated for that slot
         m.stops[sym['RESULTWAIT'] - ORG_A + slot] = bytes((prog[o], prog[o + 1], prog[o + 2] + ((slot - ORG_A) >> 8)))
@@ -189,6 +191,14 @@ def run(prog, sym, limit=60_000_000, **kw):
     for scr in (menu, res):
         for line in scr.split('\r'):
             assert len(line) <= 39, 'line too wide: %r' % line
+    # the text page holds exactly the final screen
+    rows = []
+    for r in range(24):
+        a = 0x400 + (r & 7) * 0x80 + (r >> 3) * 0x28
+        rows.append(bytes(c & 0x7F for c in m.main[a:a + 40]).decode().rstrip())
+    want = res.split('\r')
+    want += [''] * (24 - len(want))
+    assert rows == [w.rstrip() for w in want[:24]], (rows, want)
     # every region's status line was shown (each region ran at least once)
     for name in ('MAIN $3000-$BFFF', 'MAIN $0800-$9FFF', 'MAIN $0200-$07FF', 'MAIN LANGUAGE CARD', 'MAIN $0000-$01FF',
                  'AUX $0000-$01FF', 'AUX LANGUAGE CARD', 'AUX $0200-$BFFF'):

@@ -4,6 +4,11 @@ Newest first. Rule (see `CLAUDE.md`): add an entry at least every couple of hour
 session.
 
 ## 2026-12-01
+- RAMDIAG M2: after a stop the owner saw the final results drawn badly (CRC32 800c42d2 on the 128EX). Likely cause
+  (not proven): the tests overwrite zero page, the stack and the screen holes, where the ROM's output routines keep
+  their state (the 6.0 ROM uses `$057B`/`$077B`, for example). RAMDIAG now has its own screen output and calls no
+  ROM routine at all; the model checks also compare the model's text page with the printed screen. New CRC32 6c794ede.
+- `sim65.py`: LDY abs. Synced to Laser128-ROMHacks (builds reproduce unchanged).
 - RAMDIAG M2 on the 128EX (owner, CRC32 800c42d2): it ran, but the status screen was garbage for long stretches:
   the text screen is inside main `$0200–$9FFF`, one of the largest regions. Split it into `$0800–$9FFF` and a
   short `$0200–$07FF` region, so the status is unreadable only for a few seconds per speed. New CRC32 72db408c.

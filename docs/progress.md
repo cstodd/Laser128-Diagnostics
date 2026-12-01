@@ -15,7 +15,7 @@ for the first program, **RAMDIAG** (`docs/ramdiag-design.md`). No program code y
 | RAMDIAG | designed, not started |
 
 ## Next
-1. Review the RAMDIAG design with the owner, then milestone 1: framework, model detection, main RAM with
+1. Milestone 1 (design reviewed 2026-12-01; owner's decisions in `ramdiag-design.md`): framework, model detection, main RAM with
    self-relocation at 1 MHz, with model checks (`sim65.py` needs the //e memory switches and fault injection).
 2. Milestones 2–4 as in the design doc; the acceptance test is the 128EX with its old Sharp LH2464-12 chips
    refitted: RAMDIAG must report errors at 3.6 MHz only, in the right chips.
@@ -26,6 +26,8 @@ for the first program, **RAMDIAG** (`docs/ramdiag-design.md`). No program code y
   frame counts RAMDIAG prints, not detection.)
 
 ## Decisions
+- RAMDIAG (2026-12-01): menu first (RETURN starts the defaults), quick check then full passes, count errors and
+  keep going, execution test in milestone 2.
 - Accelerator detection (2026-12-01): time one frame on `$C019` at 2.3 MHz, the same test VTech's ROMs 3.5–6.0
   use at `$CE4F` (`machines.md`). `$C019` works on all four models (C019TEST).
 - Separate repository (owner's choice, 2026-11-30): diagnostics for the whole Laser family, starting with RAM.

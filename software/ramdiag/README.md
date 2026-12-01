@@ -26,8 +26,12 @@ A bootable RAM test for the Laser 128 family that names the failing chip and run
   and an `RTS`, then called, and the result checked. Wrong instruction fetches give a wrong result, which is counted
   like a data error and marked **CODE FETCH**. A fetch error can also crash the machine: the screen then still
   shows the region and speed being tested (except during the short main `$0200–$07FF` region, the screen itself).
-- **Results:** errors per chip (main/aux × bits 0–3/4–7) and speed, failed bits per bank, and the first failure
-  (bank, address, speed, written/read, language-card bank or code fetch).
+- **Results:** errors per chip (main/aux × bits 0–3/4–7) and speed, failed bits per bank, **whole-byte errors** per
+  bank (both halves of a byte wrong, which one chip can't do by itself), and the first failure (bank, address,
+  speed, written/read, language-card bank or code fetch).
+- **Error log:** press **E** on the final results screen: the first 20 errors (up to 4 per region and speed) with
+  bank, address, speed, test (ADDR, MARCH, CODE, ZP), the value written and the value read, and the
+  language-card bank.
 - **Screen output without the ROM:** the tests overwrite zero page, the stack and the screen holes, where the
   ROM's output routines keep their state, so RAMDIAG writes characters into text page 1 itself (`HOME`, `COUT`,
   `PRBYTE` in `ramdiag.s`) and never calls the ROM. The model checks compare the model's text page with the
@@ -78,7 +82,7 @@ return to). If the machine hangs, note the NOW line: which speed and region.
    makes the relocation table from the difference (every differing byte must differ by `$90`);
 3. writes the file as `JMP loader`, the image padded to 8K, then the loader, so that copying the image down to
    `$1000` can't overwrite the loader;
-4. runs eight model checks (`sim65.py`, logic only) on a model Laser with //e memory switching (RAMRD, RAMWRT,
+4. runs nine model checks (`sim65.py`, logic only) on a model Laser with //e memory switching (RAMRD, RAMWRT,
    ALTZP, the language card), a VBL flag, a synthetic ROM banner, scripted keys, and faults on data reads or on
    instruction fetches; regions are shrunk (patched tables) so it runs in about 30 s;
 5. writes `dist/RAMDIAG.SYSTEM` and `dist/RAMDIAG.po` (reproducible).
@@ -86,7 +90,8 @@ return to). If the machine hangs, note the NOW line: which speed and region.
 | Check | What it shows |
 |---|---|
 | Original, ROM 3.0X, full size, quick | detection; all 128K with no errors; no `$C074` writes |
-| 128EX: main LC bank 1 bit 0; aux bit 6 at 2.3 MHz | U8 at every speed, tagged LC BANK 1; U10 in the 2.3 MHz column only |
+| 128EX: main LC bank 1 bit 0; aux bit 6 at 2.3 MHz | U8 at every speed, tagged LC BANK 1; U10 in the 2.3 MHz column only; no whole-byte errors |
+| 128EX: aux `$4300` reads `$00` at 3.6 MHz, then **E** | whole-byte errors counted; the error log lists only that address |
 | New Laser 128: main `$0080` bit 3; aux `$0140` bit 7 | zero page → U36, stack → U40; 1 MHz only |
 | 128EX: code fetches wrong in main page `$40` at 3.6, aux page `$42` at 2.3 | only the execution test sees them: U8 at 3.6, U10 at 2.3, CODE FETCH |
 | EX/2: aux LC bank 2 bit 1 at 3.6, 3.6 MHz only | U7?, tagged LC BANK 2; only that column tested |

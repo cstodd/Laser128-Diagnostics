@@ -51,7 +51,7 @@ def assemble():
     assert len(a) <= SLOT, 'image is %d bytes, over 8K' % len(a)
     assert sym['BASE'] == ORG_A
     assert sym['RESN'] == sym['RESEND'] - sym['ERRS'], 'RESN must cover ERRS..STOPF'
-    assert sym['ZFX'] - sym['ZBLK'] == 10
+    assert sym['ZFX'] - sym['ZBLK'] == 10 and sym['ZLOG'] - sym['ZBLK'] == 14 and sym['MI'] - sym['ZBLK'] == 34
     return a, sym, len(offs), kimg
 
 
@@ -99,6 +99,7 @@ class Laser(Sim):
         s.intcx, s.t, s.speed, s.c074 = False, 0.0, 1.0, []
         s.ramrd = s.ramwrt = s.altzp = False
         s.stops = {}
+        s.after_keys = []
         s.putc = set()
         s.lcread, s.lcwrite, s.lcbank, s.prewrite = False, False, 2, False
         s.lc = {(b, k): bytearray(65536) for b in (0, 1) for k in (1, 2, 3)}
@@ -124,7 +125,10 @@ class Laser(Sim):
             s.out.append('\r' if s.a == 0x8D else chr(s.a & 0x7F))
         mem, b, k = s.where(pc)
         if pc in s.stops and bytes(mem[pc:pc + 3]) == s.stops[pc]:
-            raise Done(pc)                          # only when RESULTWAIT's own code is there (the
+            if not s.after_keys:
+                raise Done(pc)
+            s.keyq += s.after_keys                  # keys for the results screen, then stop next time
+            s.after_keys = []                          # only when RESULTWAIT's own code is there (the
         return s.ffault(s, b, k, pc, mem) if s.ffault else mem   # execution test runs code in old slots)
 
     def lcswitch(s, a, write):
@@ -172,8 +176,9 @@ class Laser(Sim):
         if mem is not None: mem[a] = v
 
 
-def run(prog, sym, limit=60_000_000, **kw):
+def run(prog, sym, limit=60_000_000, after_keys=(), **kw):
     m = Laser(prog, **kw)
+    m.after_keys = [(k, 0) for k in after_keys]
     m.putc = {sym['COUT'], sym['COUT'] - ORG_A + ORG_B}
     o = HDR + sym['RESULTWAIT'] - ORG_A
     for slot in (ORG_A, ORG_B):                       # JSR GETKEY, relocated for that slot
@@ -297,8 +302,22 @@ def checks(prog, sym, loader_len):
     assert u10[0] == 0 and u10[1] > 0 and u10[2] == 0 and nums(res, 'AUX  U7 ') == [0, 0, 0], res
     assert 'FAILED BITS: MAIN $01  AUX $40' in res, res
     assert 'FIRST ERROR: MAIN $D0' in res and ' 1 MHZ' in res and 'LC BANK 1' in res, res
-    assert 'PASS 2 FULL' in res and 'DONE.' in res, res
+    assert 'PASS 2 FULL' in res and 'DONE.' in res and 'WHOLE-BYTE ERRORS: MAIN 0 AUX 0' in res, res
     print('  128EX: main LC bank 1 bit 0 -> U8 at every speed (tagged LC BANK 1); aux bit 6 at 2.3 -> U10')
+
+    # 2b. Whole bytes wrong: aux $4300 reads $00 at 3.6 MHz. Then E shows the error log.
+    m, menu, res = run(sp, sym, banner=EX, accel=True, keys=[(L, 0), (CR, 0)], after_keys=[ord('E'), CR],
+                       fault=stuck(1, 0x4300, 0x4301, and_mask=0x00, speeds=(3.6,)))
+    text = ''.join(m.out)
+    log = text[text.rindex('ERROR LOG: THE FIRST'):text.rindex('ANY KEY: BACK')]
+    lines = [l for l in log.split('\r') if l.startswith(('MAIN', 'AUX'))]
+    assert lines and all(l.startswith('AUX  $4300 3.6 MHZ ') for l in lines), log.replace('\r', '\n')
+    assert any(' ADDR  W ' in l for l in lines) and any('MARCH' in l for l in lines), log
+    for l in log.split('\r'):
+        assert len(l) <= 39, l
+    whole = int(res.split('WHOLE-BYTE ERRORS: MAIN 0 AUX ')[1].split('\r')[0])
+    assert whole > 0 and 'E: ERROR LOG' in res, res
+    print('  128EX: aux $4300 reads $00 at 3.6 MHz -> %d whole-byte errors; error log (E) lists them' % whole)
 
     # 3. New Laser 128: main $0080 bit 3 stuck high, aux $0140 (stack) bit 7 stuck low; full, loop off.
     m, menu, res = run(sp, sym, banner=EX, accel=False, keys=[(L, 0), (CR, 0)],

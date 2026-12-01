@@ -375,7 +375,105 @@ ENDRUN: STA MODE
         JSR SHOWSTAT
 RESULTWAIT:
         JSR GETKEY
-        JMP MENU
+        CMP #$45           ; E
+        BNE RW1
+        JSR SHOWLOG
+        JSR GETKEY
+        JSR SHOWSTAT
+        BRA RESULTWAIT
+RW1:    JMP MENU
+
+; the error log: the first 20 errors (the first 4 of each region and speed)
+SHOWLOG:
+        JSR HOME
+        JSR PRINTI
+        .aschi "ERROR LOG: THE FIRST 20 ERRORS"
+        .byte $8D,$8D,0
+        LDA LOGN
+        BNE SG0
+        JSR PRINTI
+        .aschi "NONE"
+        .byte $8D,0
+SG0:    STZ LI
+SG1:    LDA LI
+        CMP LOGN
+        BCC SG2
+        JSR PRINTI
+        .byte $8D
+        .aschi "ANY KEY: BACK"
+        .byte 0
+        RTS
+SG2:    ASL A
+        ASL A
+        ASL A
+        SEC
+        SBC LI
+        STA LOFF
+        TAX
+        LDA LOG,X
+        AND #1
+        BNE SG3
+        JSR PRINTI
+        .aschi "MAIN $"
+        .byte 0
+        BRA SG4
+SG3:    JSR PRINTI
+        .aschi "AUX  $"
+        .byte 0
+SG4:    LDX LOFF
+        LDA LOG+2,X
+        JSR PRBYTE
+        LDX LOFF
+        LDA LOG+1,X
+        JSR PRBYTE
+        JSR PRINTI
+        .aschi " "
+        .byte 0
+        LDX LOFF
+        LDA LOG+6,X
+        CLC
+        ADC #3
+        TAX
+        JSR PRSPD
+        JSR PRINTI
+        .aschi " "
+        .byte 0
+        LDA #<TNAMES
+        STA PP
+        LDA #>TNAMES
+        STA PP+1
+        LDX LOFF
+        LDA LOG+5,X
+        DEC A
+        TAX
+        JSR PRNTH
+        JSR PRINTI
+        .aschi " W "
+        .byte 0
+        LDX LOFF
+        LDA LOG+3,X
+        JSR PRBYTE
+        JSR PRINTI
+        .aschi " R "
+        .byte 0
+        LDX LOFF
+        LDA LOG+4,X
+        JSR PRBYTE
+        LDX LOFF
+        LDA LOG,X
+        LSR A
+        AND #3
+        BEQ SG5
+        PHA
+        JSR PRINTI
+        .aschi " LC"
+        .byte 0
+        PLA
+        ORA #$B0
+        JSR COUT
+SG5:    JSR CROUT
+        INC LI
+        JMP SG1
 
 FIRSTSP:
         STZ SPIDX
@@ -421,7 +519,7 @@ EPREP:  LDA SEED
         LDA PASSKIND
         STA KIND
         STZ EXECNOW
-        LDX #10
+        LDX #BLKLEN-1
 EP1:    STZ EBLK,X
         DEX
         BPL EP1
@@ -431,7 +529,7 @@ EP1:    STZ EBLK,X
 POST:   BCC PO1
         LDA #1
         STA STOPF
-PO1:    LDX #10
+PO1:    LDX #BLKLEN-1
 PO2:    LDA EBLK,X
         STA ZBLK,X
         DEX
@@ -578,7 +676,59 @@ MG2:    LDX BANKV
         LDA #$80
 MG3:    ORA ZTAG
         STA FTAG
-MG4:    RTS
+MG4:    LDA BANKV          ; whole-byte errors per bank
+        ASL A
+        TAX
+        LDA BOTHS,X
+        CLC
+        ADC ZBOTH
+        STA BOTHS,X
+        LDA BOTHS+1,X
+        ADC ZBOTH+1
+        STA BOTHS+1,X
+        BCC MG5
+        LDA #$FF
+        STA BOTHS,X
+        STA BOTHS+1,X
+MG5:    STZ MI             ; append the region's logged errors to LOG (7 bytes each, up to 20)
+MG6:    LDA MI
+        CMP ZLOGN
+        BCS MG7
+        LDA LOGN
+        CMP #20
+        BCS MG7
+        ASL A
+        ASL A
+        ASL A
+        SEC
+        SBC LOGN
+        TAX
+        LDA MI
+        ASL A
+        ASL A
+        CLC
+        ADC MI
+        TAY
+        LDA ZTAG
+        ASL A
+        ORA BANKV
+        STA LOG,X          ; flags: bit 0 aux, bits 1-2 language-card bank
+        LDA ZLOG,Y
+        STA LOG+1,X
+        LDA ZLOG+1,Y
+        STA LOG+2,X
+        LDA ZLOG+2,Y
+        STA LOG+3,X
+        LDA ZLOG+3,Y
+        STA LOG+4,X
+        LDA ZLOG+4,Y
+        STA LOG+5,X
+        LDA SPIDX
+        STA LOG+6,X
+        INC LOGN
+        INC MI
+        BRA MG6
+MG7:    RTS
 
 ; ---------------------------------------------------------------- zero page and stack (no stack used)
 ; 2 and 3: pages 0 and 1 of main (BANKV 0) or aux (ALTZP on). The address test and March C- as in the
@@ -588,7 +738,7 @@ RGZP:   LDA SEED
         STA ZSEED
         LDA PASSKIND
         STA ZKIND
-        LDX #10
+        LDX #BLKLEN-1
 RZ1:    STZ ZBLK,X
         DEX
         BPL RZ1
@@ -761,7 +911,38 @@ ZE2:    LDA ZFV
         STA ZFWR
         LDA ZRV
         STA ZFRD
-ZE3:    JMP (ZERET)
+ZE3:    LDA ZXR            ; both halves wrong
+        AND #$0F
+        BEQ ZE4
+        LDA ZXR
+        AND #$F0
+        BEQ ZE4
+        INC ZBOTH
+        BNE ZE4
+        INC ZBOTH+1
+        BNE ZE4
+        DEC ZBOTH
+        DEC ZBOTH+1
+ZE4:    LDA ZLOGN          ; log the first 4
+        CMP #4
+        BCS ZE5
+        ASL A
+        ASL A
+        CLC
+        ADC ZLOGN
+        TAY
+        TXA
+        STA ZLOG,Y
+        LDA ZPAGE
+        STA ZLOG+1,Y
+        LDA ZEXPV
+        STA ZLOG+2,Y
+        LDA ZRV
+        STA ZLOG+3,Y
+        LDA #4
+        STA ZLOG+4,Y
+        INC ZLOGN
+ZE5:    JMP (ZERET)
 
 ; ---------------------------------------------------------------- relocation
 ; A = destination page ($10 or $A0). Copies 32 pages, adds the page delta to every byte listed in RTAB,
@@ -970,6 +1151,24 @@ SH5X:   JSR PRINTI
         .byte 0
         LDA BITSM+1
         JSR PRBYTE
+        JSR PRINTI
+        .byte $8D
+        .aschi "WHOLE-BYTE ERRORS: MAIN "
+        .byte 0
+        LDA BOTHS
+        STA NUM
+        LDA BOTHS+1
+        STA NUM+1
+        STZ PADF
+        JSR PRDEC
+        JSR PRINTI
+        .aschi " AUX "
+        .byte 0
+        LDA BOTHS+2
+        STA NUM
+        LDA BOTHS+3
+        STA NUM+1
+        JSR PRDEC
         JSR CROUT
         LDA FIRSTV
         BNE SH11
@@ -1042,11 +1241,11 @@ SH12:   JSR CROUT
 SH13:   CMP #1
         BNE SH14
         JSR PRINTI
-        .aschi "DONE.  ANY KEY: MENU"
+        .aschi "DONE.  E: ERROR LOG  OTHER KEY: MENU"
         .byte 0
         BRA SH15
 SH14:   JSR PRINTI
-        .aschi "STOPPED.  ANY KEY: MENU"
+        .aschi "STOPPED. E: ERROR LOG  OTHER KEY: MENU"
         .byte 0
 SH15:   JSR PRINTI
         .byte $8D
@@ -1323,6 +1522,14 @@ SNAMES: .aschi "1 MHZ"
         .byte 0
         .aschi "3.6 MHZ"
         .byte 0
+TNAMES: .aschi "ADDR "
+        .byte 0
+        .aschi "MARCH"
+        .byte 0
+        .aschi "CODE "
+        .byte 0
+        .aschi "ZP   "
+        .byte 0
 RNAMES: .aschi "MAIN $3000-$BFFF"
         .byte 0
         .aschi "MAIN $0800-$9FFF"
@@ -1385,6 +1592,13 @@ ZFAD:   .res 2
 ZFWR:   .byte 0
 ZFRD:   .byte 0
 ZFX:    .byte 0
+ZBOTH:  .res 2
+ZLOGN:  .byte 0
+ZLOG:   .res 20
+MI:     .byte 0
+LI:     .byte 0
+LOFF:   .byte 0
+LOG:    .res 140           ; 20 x (flags, address low, high, written, read, test, speed)
 ; cleared by RUN (RESN bytes from ERRS)
 ERRS:   .res 24            ; 16-bit counts, index (bank*2+nibble)*3+speed
 BITSM:  .res 2             ; failed bits: main, aux
@@ -1400,5 +1614,7 @@ PASSN:  .res 2
 PASSKIND: .byte 0
 REGION: .byte 0
 STOPF:  .byte 0
+BOTHS:  .res 4             ; whole-byte errors: main, aux
+LOGN:   .byte 0
 RESEND:
-RESN = 42
+RESN = 47

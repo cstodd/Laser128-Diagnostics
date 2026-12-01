@@ -3,12 +3,16 @@
 ; from the language card so it can test aux $0200-$BFFF with RAMRD and RAMWRT on. It uses only zero page and
 ; its own code: inputs LOP, HIP, SEEDZ, KIND; results in EBLK. C=1 if a key stopped it.
 
-ETEST:  JSR EWADDR
+ETEST:  LDA #1
+        STA ETYPE
+        JSR EWADDR
         BCS ETX
         JSR ERADDR
         BCS ETX
         LDA KIND
         BEQ ETX            ; quick: address test only (C=0)
+        LDA #2
+        STA ETYPE
         STZ PA
         LDA #$FF
         STA PB
@@ -20,6 +24,8 @@ ETEST:  JSR EWADDR
         STA PB
         JSR MARCH
         BCS ETX
+        LDA #3
+        STA ETYPE
         JSR EEXEC
 ETX:    RTS
 
@@ -272,7 +278,39 @@ ER2:    LDA EFV
         STA EFRD
         LDA EXECNOW
         STA EFX
-ER3:    RTS
+ER3:    LDA XR             ; both halves wrong: not one chip's data
+        AND #$0F
+        BEQ ER4
+        LDA XR
+        AND #$F0
+        BEQ ER4
+        INC EBOTH
+        BNE ER4
+        INC EBOTH+1
+        BNE ER4
+        DEC EBOTH
+        DEC EBOTH+1
+ER4:    LDA ELOGN          ; log the first 4 errors of the region
+        CMP #4
+        BCS ER5
+        PHX
+        ASL A
+        ASL A
+        CLC
+        ADC ELOGN
+        TAX
+        STY ELOG,X
+        LDA PTR+1
+        STA ELOG+1,X
+        LDA EXP
+        STA ELOG+2,X
+        LDA RV
+        STA ELOG+3,X
+        LDA ETYPE
+        STA ELOG+4,X
+        INC ELOGN
+        PLX
+ER5:    RTS
 
 KEYCHK: LDA $C000
         BPL KC1

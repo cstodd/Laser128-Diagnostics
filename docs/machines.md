@@ -129,6 +129,7 @@ Hardware notes:
   | A | U7 (aux, bits 0–3) | no errors in 10 passes |
   | A | U8 (main, bits 0–3) | errors in **both aux rows**: U7 221, U10 204 (main rows not reported) |
   | B | U8 | errors in **both main rows**, U8 and U9 (counts not reported) |
+  | A (to confirm) | U8, after a reboot | U8 63, U9 58, U7 221, U10 204: the aux counts repeat the first U8 run exactly |
 
   A single 64K × 4 chip drives only four data lines, so one bad chip should fill one row. Errors across a whole
   bank (both rows) mean something beyond that chip's own data. On the 128EX all four chips share one data bus

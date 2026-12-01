@@ -18,13 +18,18 @@ on all four of the owner's machines, and on the 128EX with its old Sharp LH2464-
 ## Next
 1. Milestone 3: the one-line diagnosis (e.g. "errors only at 3.6 MHz, in every chip: RAM too slow for 3.6 MHz"),
    with the Sharp-chip run as the reference case.
-2. Optional hardware check: one Sharp chip at a time in the 128EX, to confirm the chip names per socket
-   (`docs/todo.md`).
+2. Single-Sharp-chip investigation (in progress, `docs/todo.md`), then decide on RAMDIAG changes: run the aux test
+   entirely from aux RAM (kernel in the aux language card, ALTZP on), keep an interleaved main/aux test as a
+   separate labelled check, and count whole-byte errors (both halves wrong) separately from single-chip errors.
 3. Later modules (`docs/ramdiag-design.md`): keyboard, video, speaker, serial, printer, disk, mouse, EX/2 clock.
 
 ## Open questions
 - EX/2: which chip holds which bits is inferred from the 128EX, not confirmed (no EX/2 schematic).
 - 128EX with the Sharp chips: main had about 18× the errors of aux in the same pass. Why is not known.
+- **One Sharp chip in U8 makes a whole bank fail** (aux with chip A, main with chip B), not one row. Either
+  RAMDIAG's own reads from main RAM fail (its code, zero page and stack are in U8/U9), or the slow chip upsets the
+  shared bus timing for the other chips (`machines.md`, 128EX notes). Affects how far the per-chip results can be
+  trusted when a main chip is bad; milestone 3's diagnosis must account for it.
 - The speed ratios in the frame-timing loop (×2.29, ×3.30, not 2.3 and 3.6): the guess is that I/O reads stay at
   1 MHz timing (`machines.md`). Not measured.
 

@@ -121,6 +121,27 @@ Hardware notes:
   in all four chips, all bits; none at 1 or 2.3 MHz. Main (U8 290, U9 277) had far more errors than aux (U7 15,
   U10 16) in the same pass; why is not known (a guess: the main and aux CAS paths have different timing margins,
   or the main chips are the weaker pair). With the 41464-10 the same machine shows no errors.
+  **One Sharp chip at a time** (owner's runs, RAMDIAG M2 CRC32 6c794ede, 2026-12-01; the other three sockets with
+  41464-10; investigation in progress):
+
+  | Sharp chip | Socket | Result at 3.6 MHz |
+  |---|---|---|
+  | A | U7 (aux, bits 0–3) | no errors in 10 passes |
+  | A | U8 (main, bits 0–3) | errors in **both aux rows**: U7 221, U10 204 (main rows not reported) |
+  | B | U8 | errors in **both main rows**, U8 and U9 (counts not reported) |
+
+  A single 64K × 4 chip drives only four data lines, so one bad chip should fill one row. Errors across a whole
+  bank (both rows) mean something beyond that chip's own data. On the 128EX all four chips share one data bus
+  (RD0–RD7, one buffer U17; D-100), unlike the New Laser 128. Candidate explanations, both unconfirmed:
+  1. **RAMDIAG's own reads fail:** its code, zero page and stack are in main RAM (U8/U9), also during the aux test
+     (the kernel runs from the main language card). A slow U8 misreading an instruction, the expected value or a
+     pointer shows up as errors in whichever bank is being tested, in any bit.
+  2. **The slow chip upsets the shared timing:** all four chips share RAS, the address lines, OE and the data bus;
+     a chip that loads them differently, or releases the bus late, could make the other chips' reads fail too.
+  Distinguishing checks: chip B in an aux socket (U10), where its misreads can't touch RAMDIAG's code (errors only
+  in U10 = an ordinary chip fault; errors across aux = 2); and the first-error line (`WROTE`/`READ` differing in
+  both halves of the byte = a whole-byte error, not one chip's data). The scope on RAS/CAS with a Sharp chip in U8
+  versus all 41464-10 would show 2 directly.
 - 128EX: the memory controller times its strobes from a PCA EP8703 delay line (U16, taps 30/60/90/120/150 ns) in
   accelerated cycles only.
 

@@ -32,5 +32,8 @@ Checks only real machines can answer. Tick them off here and put the results in 
       show it: its frame counts should be the same at every setting).
 - [x] **Acceptance test:** RAMDIAG M2 on the 128EX with the old Sharp LH2464-12 refitted: errors at 3.6 MHz only,
       in all four chips (2026-12-01). Refit the 41464-10 afterwards.
-- [ ] *(optional)* One Sharp chip at a time in the 128EX, to confirm on hardware that each socket's errors show in
-      that chip's row (the chip map is from the Tech Ref; RAMDIAG has only seen all four fail together).
+- [ ] **One Sharp chip at a time in the 128EX** (in progress; results so far in `machines.md`, 128EX notes):
+      - [x] Chip A in U7: clean, 10 passes. Chip A in U8: both aux rows fail. Chip B in U8: both main rows fail.
+      - [ ] A photo of the full results screen for a U8 run (all four rows, failed bits, first error).
+      - [ ] Chip B in U10 (aux): only U10 failing, aux both rows, or clean?
+      - [ ] *(scope)* RAS, CAS and a data line at 3.6 MHz with a Sharp chip in U8 versus all 41464-10.

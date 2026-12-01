@@ -4,6 +4,10 @@ Newest first. Rule (see `CLAUDE.md`): add an entry at least every couple of hour
 session.
 
 ## 2026-12-01
+- **Single Sharp chip tests on the 128EX** (owner's runs, in progress): chip A in U7 clean for 10 passes; chip A in
+  U8 fills both *aux* rows (221, 204); chip B in U8 fills both *main* rows. One chip should fill one row, so either
+  RAMDIAG's own code/zero-page reads from main RAM are failing, or the slow chip upsets the 128EX's shared data bus
+  and timing. Recorded in `docs/machines.md` with the checks that would tell them apart.
 - `docs/progress.md` rewritten: an earlier update (836c9ce) had cut off its Open questions and Decisions
   sections; restored from history and brought up to date.
 - **Acceptance test passed** (owner's run, RAMDIAG M2 CRC32 6c794ede): the 128EX (S/N 1002869) with its four old

@@ -21,7 +21,7 @@ Then the topic doc for the task: `docs/machines.md` (models, detection, RAM chip
 | Original Laser 128 | 59554 | 2.7 (socketed) | no accelerator, no port switches |
 | New Laser 128 | 151202 | 6.0 (owner-installed) | port 5/7 switches, expansion RAM header, no accelerator |
 | 128EX | 1002869 | 6.0X (boot menu) | 1, 2.3, 3.6 MHz; main DRAM replaced with 41464-10 (Nov 2026: the original Sharp LH2464-12s failed at 3.6 MHz) |
-| 128EX/2 | not yet recorded | 6.1X (boot menu) | MSM6242 clock at `$C078`; internal 5.25" |
+| 128EX/2 | 1001583 | 6.1X (boot menu) | MSM6242 clock at `$C078`; internal 5.25" |
 A second 128EX is in storage. Bench: Siglent SDS1202X-E scope, Rigol supply, UNI-T UT61E and BK 2709B meters,
 logic probe, FloppyEmu (5.25" / 3.5" / SmartPort modes), CFFA card, T48 EPROM programmer.
 

@@ -11,7 +11,7 @@ Checks only real machines can answer. Tick them off here and put the results in 
 - [ ] **RAM chip photos: original Laser 128 (S/N 59554).** The system RAM area with the chips'
       markings and U-numbers readable, plus the buffer chips next to them (they show which chips are main and
       which aux). Also: socketed or soldered, and the chip type and speed (e.g. 4464-12).
-- [ ] Record the **EX/2's serial number** (also missing from `cstodd/Laser128-ROMHacks`).
+- [x] EX/2 serial number: 1001583 (2026-12-01).
 - [x] New Laser 128 RAM U-numbers match the Tech Ref (U35, U36, U39, U40): owner's photo, 2026-12-01.
 - [ ] *(later)* Confirm the New Laser 128's `$C074` writes don't change the speed (RAMDIAG's detection screen will
       show it: its frame counts should be the same at every setting).

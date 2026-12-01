@@ -15,7 +15,7 @@ for the first program, **RAMDIAG** (`docs/ramdiag-design.md`). No program code y
 | RAMDIAG | designed, not started |
 
 ## Next
-1. Owner's hardware checks (`docs/todo.md`): RAM photos of the original Laser 128; the EX/2's serial number.
+1. Owner's hardware checks (`docs/todo.md`): RAM photos of the original Laser 128.
 2. Review the RAMDIAG design with the owner, then milestone 1: framework, model detection, main RAM with
    self-relocation at 1 MHz, with model checks (`sim65.py` needs the //e memory switches and fault injection).
 3. Milestones 2–4 as in the design doc; the acceptance test is the 128EX with its old Sharp LH2464-12 chips

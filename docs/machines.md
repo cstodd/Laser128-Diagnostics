@@ -60,7 +60,7 @@ Other RAM, not tested by the CPU: 128EX video shadow RAM U35/U36 (D-100; written
 only by the video circuit, so faults show on screen, not in RAMDIAG); disk-controller RAM U37 (D-86/D-88).
 
 Hardware notes:
-- 128EX/2, owner's EX/2 (S/N not yet recorded; owner's photos from an Applefritter thread, 2026-12-01:
+- 128EX/2 S/N 1001583 (owner's photos from an Applefritter thread, 2026-12-01:
   `docs/ref/ex2-board*.webp`): system RAM **U7–U10, socketed**, Toshiba (T logo) 18-pin, read by the owner as
   "TMM4164CP-12"; an 18-pin part is 64K × 4, so presumably a TMM41464-family -12 (120 ns). In a box marked "RAM"
   near the keyboard, in the order U10, U9, U8, U7, as on the 128EX. Shadow video RAM **U35, U36, socketed**: NEC

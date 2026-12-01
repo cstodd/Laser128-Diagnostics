@@ -4,6 +4,7 @@ Newest first. Rule (see `CLAUDE.md`): add an entry at least every couple of hour
 session.
 
 ## 2026-12-01
+- EX/2 serial number recorded: **1001583** (`CLAUDE.md`, `docs/machines.md`).
 - **128EX/2 RAM** from the owner's photos (`docs/ref/ex2-board*.webp`): socketed Toshiba -12 system RAM at
   U7–U10 and socketed NEC D41464C-15 shadow video RAM at U35/U36, the 128EX's U-numbers in the 128EX's places.
   So the EX/2 has shadow video RAM, and RAMDIAG will use the 128EX chip map for it (inferred, not confirmed).

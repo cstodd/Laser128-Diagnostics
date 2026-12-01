@@ -4,6 +4,7 @@ Newest first. Rule (see `CLAUDE.md`): add an entry at least every couple of hour
 session.
 
 ## 2026-12-01
+- Added the owner's Tech Ref v1 scan as `docs/ref/Laser128-TechRef-v1.pdf` (17 MB), at the owner's request.
 - **Tech Ref v1** (the owner's copy, for the original Laser 128) answered two questions (287c343):
   - Original RAM map (sheet E-9, PDF page 209): U65 main bits 0–3, U66 main 4–7, U67 aux 0–3, U68 aux 4–7
     (MCAS/ACAS as in Fig 4.18).

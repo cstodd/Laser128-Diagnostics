@@ -99,6 +99,10 @@ Hardware notes:
 - 128EX: the memory controller times its strobes from a PCA EP8703 delay line (U16, taps 30/60/90/120/150 ns) in
   accelerated cycles only.
 
+The Tech Ref v1 is the owner's scan of the *LASER 128 Technical Reference Manual* (229 pages, covers the original
+Laser 128): `docs/ref/Laser128-TechRef-v1.pdf`. PDF page = printed page + 3 in chapter 5 and + 4 in chapter 8;
+schematics at PDF pages ~200–215 (RAM: page 209, sheet E-9). Copyrighted (VTech), kept for research; the repo is
+private.
 The Tech Ref v2 is the *LASER 128 Series Technical Reference Manual* (415 pages), on the Asimov mirror:
 `mirrors.apple2.org.za/ftp.apple.asimov.net/documentation/hardware/machines/Laser 128 Series Technical Reference Manual.pdf`.
 Schematics: New Laser 128 D-91–D-96 (PDF pages 392–397), 128EX D-99–D-105 (PDF 400–406), service descriptions

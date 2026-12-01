@@ -4,6 +4,8 @@ Newest first. Rule (see `CLAUDE.md`): add an entry at least every couple of hour
 session.
 
 ## 2026-12-01
+- `docs/progress.md` rewritten: an earlier update (836c9ce) had cut off its Open questions and Decisions
+  sections; restored from history and brought up to date.
 - **Acceptance test passed** (owner's run, RAMDIAG M2 CRC32 6c794ede): the 128EX (S/N 1002869) with its four old
   Sharp LH2464-12 refitted shows errors at 3.6 MHz only, in all four chips (U8 290, U9 277, U7 15, U10 16 after one
   full pass), none at 1 or 2.3 MHz, matching the November investigation. Photo in `docs/ref/`.

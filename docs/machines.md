@@ -17,11 +17,32 @@ tell a New Laser 128 from a 128EX**.
 ## Detecting the model (plan)
 1. **ROM version:** find the banner ("ROM Version n.n" / "128EX/2 ROM Version 6.1", high-bit ASCII) in the ROM
    and read the version. 2.x/3.0 or VTech's 1986 ROMs → original Laser 128; 6.1 → EX/2.
-2. **Accelerator present?** (separates 128EX from New Laser 128 on 3.3–6.0 ROMs): count a fixed loop between
-   two vertical-blank edges at `$C074` = 0 (1 MHz) and `$C074` = `$C0` (3.6 MHz). A ~3.6× change means an
-   accelerator. Depends on the VBL flag at `$C019` working on Lasers: **not yet checked** (`docs/todo.md`).
-   Fallback if it doesn't: ask the user, with the answer shown as "assumed".
+2. **Accelerator present?** (separates 128EX from New Laser 128 on 3.3–6.0 ROMs): set 2.3 MHz (`$C074` = `$80`)
+   and count a fixed loop over one frame of the vertical-blank flag `$C019`. This is **VTech's own method**: the
+   speed-key routine at `$CE4F` in ROMs 3.5, 4.3 and 6.0 (chip offset `$0E4F`, main `$C800` bank) does exactly
+   that, with a 12-cycle loop (`INX`/`BNE`/`INY`, `BIT $C019`, `BPL`/`BMI`), and stores the new speed in `$07FE`
+   only if the count reaches `$700` (1792 loops, i.e. the CPU ran faster than about 1.26 × 1 MHz). If a frame is
+   17,030 cycles as on a //e (a guess for the Laser), one frame is about 1419 loops at 1 MHz and about 3260 at
+   2.3 MHz. So on a New Laser 128 the check fails and the speed keys do nothing, which matches the owner's
+   New Laser 128 (S/N 151202) with the 6.0X boot menu (`cstodd/Laser128-ROMHacks` `docs/boot-menu-research.md`).
+   Called from `$FA0E` (speed keys at reset; chip `$3A0E`) and chip `$5645` (6.0). ROM 6.1 (EX/2) has no `$C019` test: it sets the
+   speed from its saved settings without checking. RAMDIAG will use the same test, and print the counts.
 3. **EX/2 cross-check:** the clock at `$C078` (`cstodd/Laser128-ROMHacks` `docs/ex2-settings-and-clock.md`).
+
+### `$C019` on real Lasers
+Bit 7 of `$C019` is a vertical-blank flag, low during vertical blank as on a //e (the `$CE4F` routine above waits
+for high, then low, then counts one frame). Measured with C019TEST (`software/c019test/`, disk CRC32
+`8f73b24a`): the share of reads with bit 7 high.
+
+| Machine | Result | Verdict |
+|---|---|---|
+| 128EX S/N 1002869 (ROM 6.0X), 2026-12-01 | 83%, 83%, 83% | works like a VBL flag |
+| New Laser 128 S/N 151202 | not yet run | |
+| 128EX/2 | not yet run | |
+| Original Laser 128 S/N 59554 | not yet run | |
+
+83% (not the //e's 73%) means the flag is low for about 1/6 of the frame, roughly 45 of 262 lines if the Laser has
+a //e-length frame; why it differs from a //e is not known. It doesn't matter for timing: only the edges are used.
 
 ## System RAM chips
 Each 64K bank is two 64K × 4 DRAMs (18-pin, 4464 / 41464 type): one holds data bits 0–3, the other bits 4–7. So

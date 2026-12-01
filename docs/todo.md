@@ -3,11 +3,10 @@
 Checks only real machines can answer. Tick them off here and put the results in the topic doc
 (`machines.md`), with the machine's serial number.
 
-- [ ] **Does the vertical-blank flag `$C019` work?** On each machine (128EX, New Laser 128, EX/2, original):
-      boot `software/c019test/dist/C019TEST.po` (CRC32 8f73b24a) and note the three percentages and the verdict.
-      About 73% (or 27%) every run: the flag works, and RAMDIAG can detect the accelerator by timing (128EX vs
-      New Laser 128). Stuck or about 50%: another detection method is needed. Details:
-      `software/c019test/README.md`.
+- [ ] **`$C019` on the other machines** (C019TEST, `software/c019test/dist/C019TEST.po`, CRC32 8f73b24a):
+      - [x] 128EX S/N 1002869: 83% ×3, "works like a VBL flag" (2026-12-01).
+      - [ ] New Laser 128 S/N 151202: most useful of the rest (same ROM 6.0, no accelerator).
+      - [ ] EX/2 and original Laser 128: optional; their ROM version alone identifies them.
 - [ ] **RAM chip photos: original Laser 128 (S/N 59554) and 128EX/2.** The system RAM area with the chips'
       markings and U-numbers readable, plus the buffer chips next to them (they show which chips are main and
       which aux). Also: socketed or soldered, and the chip type and speed (e.g. 4464-12).

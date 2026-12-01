@@ -3,6 +3,14 @@
 Newest first. Rule (see `CLAUDE.md`): add an entry at least every couple of hours of work, and before ending a
 session.
 
+## 2026-12-01
+- **`$C019` works on the 128EX** (S/N 1002869, C019TEST CRC32 8f73b24a): 83% bit-7-high in all three runs,
+  verdict "works like a VBL flag" (owner's run). Recorded in `docs/machines.md`.
+- **Found VTech's own accelerator check** in ROMs 3.5, 4.3 and 6.0: `$CE4F` sets 2.3 MHz, counts one `$C019`
+  frame with a 12-cycle loop, and keeps the new speed in `$07FE` only if the count reaches `$700`. RAMDIAG will
+  detect the 128EX the same way. ROM 6.1 has no such test. Proposed to the owner: skip the
+  separate VBLTIME disk and have RAMDIAG's detection screen print the counts.
+
 ## 2026-11-30
 - **C019TEST** (`software/c019test/`): bootable ProDOS disk (`dist/C019TEST.po`, CRC32 8f73b24a) that samples
   `$C019` 3 × 3000 times and prints the share of bit-7-high reads with a verdict. Replaces the type-in program

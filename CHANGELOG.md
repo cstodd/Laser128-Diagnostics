@@ -4,6 +4,9 @@ Newest first. Rule (see `CLAUDE.md`): add an entry at least every couple of hour
 session.
 
 ## 2026-12-01
+- **New Laser 128 (S/N 151202):** C019TEST reads 83% in all three runs, "works like a VBL flag", the same as the
+  128EX. RAM photo (`docs/ref/new128-ram-photo-151202.webp`): four soldered Toshiba TMM41464AP-12 (8729),
+  U35/U36 main and U39/U40 aux from back to front, confirming the Tech Ref map.
 - **`$C019` works on the 128EX** (S/N 1002869, C019TEST CRC32 8f73b24a): 83% bit-7-high in all three runs,
   verdict "works like a VBL flag" (owner's run). Recorded in `docs/machines.md`.
 - **Found VTech's own accelerator check** in ROMs 3.5, 4.3 and 6.0: `$CE4F` sets 2.3 MHz, counts one `$C019`

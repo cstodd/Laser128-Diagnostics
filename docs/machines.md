@@ -37,10 +37,11 @@ for high, then low, then counts one frame). Measured with C019TEST (`software/c0
 | Machine | Result | Verdict |
 |---|---|---|
 | 128EX S/N 1002869 (ROM 6.0X), 2026-12-01 | 83%, 83%, 83% | works like a VBL flag |
-| New Laser 128 S/N 151202 | not yet run | |
+| New Laser 128 S/N 151202 (ROM 6.0X), 2026-12-01 | 83%, 83%, 83% | works like a VBL flag |
 | 128EX/2 | not yet run | |
 | Original Laser 128 S/N 59554 | not yet run | |
 
+Both machines read exactly the same, as expected: the New Laser 128 and the 128EX share the video design.
 83% (not the //e's 73%) means the flag is low for about 1/6 of the frame, roughly 45 of 262 lines if the Laser has
 a //e-length frame; why it differs from a //e is not known. It doesn't matter for timing: only the edges are used.
 
@@ -51,7 +52,7 @@ Each 64K bank is two 64K × 4 DRAMs (18-pin, 4464 / 41464 type): one holds data 
 | Model | Main bits 0–3 | Main bits 4–7 | Aux bits 0–3 | Aux bits 4–7 | Source |
 |---|---|---|---|---|---|
 | Original Laser 128 | ? | ? | ? | ? | not in the Tech Ref v2: owner's photos (todo) |
-| New Laser 128 | **U36** | **U35** | **U39** | **U40** | Tech Ref v2 D-93 ("New Laser 128 sheet 3 of 6"): U36 MRD0–3, U35 MRD4–7, U39 ARD0–3, U40 ARD4–7; buffers U42 (main, MAINOE), U43 (aux, AUXOE); `docs/ref/new128-system-ram-d93.png` |
+| New Laser 128 | **U36** | **U35** | **U39** | **U40** | Tech Ref v2 D-93 ("New Laser 128 sheet 3 of 6"): U36 MRD0–3, U35 MRD4–7, U39 ARD0–3, U40 ARD4–7; buffers U42 (main, MAINOE), U43 (aux, AUXOE); `docs/ref/new128-system-ram-d93.png`. **Board confirmed** on S/N 151202 (owner's photo) |
 | 128EX | **U8** | **U9** | **U7** | **U10** | Tech Ref v2 D-100 (128EX sheet 2): U8 D0–3 and U9 D4–7 on RCAS; U7 D0–3 and U10 D4–7 on ACAS (A = aux, as the New 128 sheet labels it); buffer U17; `docs/ref/128ex-system-ram-d100.png`. Service text (D-88): "U7, U8, U9 and U10 are the system RAM" |
 | 128EX/2 | ? | ? | ? | ? | not in the Tech Ref v2: owner's photos (todo) |
 
@@ -59,6 +60,12 @@ Other RAM, not tested by the CPU: 128EX video shadow RAM U35/U36 (D-100; written
 only by the video circuit, so faults show on screen, not in RAMDIAG); disk-controller RAM U37 (D-86/D-88).
 
 Hardware notes:
+- New Laser 128 S/N 151202 (owner's photo, 2026-12-01, `docs/ref/new128-ram-photo-151202.webp`): four Toshiba
+  **TMM41464AP-12** (64K × 4, 120 ns), date code 8729 (week 29 of 1987), **soldered**, in a box marked "RAM" at
+  the right rear under the disk drive, in front of the mouse and parallel ports. From the back (ports) to the front
+  (keyboard): **U35, U36** (main), **U39, U40** (aux), matching D-93; U40's label is nearly scratched off. To the
+  left, two KS74HCTLS245N (Korea, 737): presumably the U42/U43 data buffers of D-93 (their U-numbers aren't
+  readable in the photo). The -12 speed is fine at 1 MHz; the same speed failed in the 128EX only at 3.6 MHz.
 - 128EX S/N 1002869: original Sharp **LH2464-12** (120 ns) were marginal at 3.6 MHz (all four); fixed with
   41464-10. Symptoms looked nothing like a RAM fault (`cstodd/Laser128-ROMHacks`
   `docs/laser128ex-3.6mhz-fault.md`). That is the case RAMDIAG must catch.

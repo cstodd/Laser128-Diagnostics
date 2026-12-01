@@ -3,7 +3,10 @@
 Checks only real machines can answer. Tick them off here and put the results in the topic doc
 (`machines.md`), with the machine's serial number.
 
-- [ ] **`$C019` on the other machines** (C019TEST, `software/c019test/dist/C019TEST.po`, CRC32 8f73b24a):
+- [ ] **RAMDIAG milestone 1** (`software/ramdiag/dist/RAMDIAG.po`, CRC32 403bd4c3) on each machine, 128EX first.
+      Report: the menu's model line, ROM version, frame counts and accelerator line; then the results after a
+      few passes (RETURN starts with the defaults; any key stops). Main RAM only so far.
+- [x] **`$C019` on the other machines** (C019TEST, `software/c019test/dist/C019TEST.po`, CRC32 8f73b24a):
       - [x] 128EX S/N 1002869: 83% ×3, "works like a VBL flag" (2026-12-01).
       - [x] New Laser 128 S/N 151202: 83% ×3, "works like a VBL flag" (2026-12-01).
       - [x] EX/2 S/N 1001583: 76%, 77%, 76%, "works like a VBL flag" (2026-12-01).

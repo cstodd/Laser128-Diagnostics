@@ -27,5 +27,5 @@ run fast. Expansion RAM (1 MB) is reached through `$C0D0–$C0D3`. Details per m
 | `software/sim65.py` | 65C02 model for logic checks (from Laser128-ROMHacks; extend as needed) |
 | `software/mkdisk.py`, `software/prodisk.py` | ProDOS disk builder, bootable-disk maker, Applesoft tokenizer |
 | `software/prodos/ProDOS_2_4.dsk` | ProDOS 2.4 (freely distributable): boot blocks, PRODOS, BASIC.SYSTEM |
-| `software/<program>/` | one directory per program: source, `build.py`, `README.md`, `dist/` (`c019test/`; planned: `ramdiag/`) |
+| `software/<program>/` | one directory per program: source, `build.py`, `README.md`, `dist/` (`c019test/`, `ramdiag/`) |
 | `tools/dis65c02.py` | disassembler (the assembler uses its opcode table) |

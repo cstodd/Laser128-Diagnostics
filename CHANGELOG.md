@@ -4,6 +4,11 @@ Newest first. Rule (see `CLAUDE.md`): add an entry at least every couple of hour
 session.
 
 ## 2026-12-01
+- **RAMDIAG milestone 1** (`software/ramdiag/`, disk CRC32 403bd4c3, model-checked only): ROM-banner and
+  frame-count detection, the menu, and the main RAM test (`$0200–$BFFF`, address test then March C-) at every
+  selected speed, with per-chip and per-speed counts. The program relocates itself between `$1000` and `$B000`
+  using a table the build derives from two assemblies. Seven model checks with injected faults.
+- `sim65.py`: more opcodes modelled (also synced to Laser128-ROMHacks, whose builds reproduce unchanged).
 - **RAMDIAG design reviewed** with the owner: menu first (single keys; RETURN starts the defaults), quick check
   then full passes, count errors and keep going, execution test in milestone 2. Next: milestone 1.
 - Added the owner's Tech Ref v1 scan as `docs/ref/Laser128-TechRef-v1.pdf` (17 MB), at the owner's request.

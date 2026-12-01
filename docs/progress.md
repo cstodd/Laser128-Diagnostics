@@ -12,12 +12,14 @@ for the first program, **RAMDIAG** (`docs/ramdiag-design.md`). No program code y
 | Tools (`software/`, `tools/`) | copied from Laser128-ROMHacks; import cleanly |
 | Machine facts (`docs/machines.md`) | RAM chip maps for all four: original (Tech Ref v1), New 128 and 128EX (Tech Ref v2), EX/2 (inferred from the 128EX) |
 | C019TEST (`software/c019test/`) | built (CRC32 8f73b24a); works on all four machines (83%; EX/2 76–77%) |
-| RAMDIAG | designed, not started |
+| RAMDIAG (`software/ramdiag/`) | milestone 1 built and model-checked (disk CRC32 403bd4c3): detection, menu, main RAM at all speeds. Not yet on hardware |
 
 ## Next
-1. Milestone 1 (design reviewed 2026-12-01; owner's decisions in `ramdiag-design.md`): framework, model detection, main RAM with
-   self-relocation at 1 MHz, with model checks (`sim65.py` needs the //e memory switches and fault injection).
-2. Milestones 2–4 as in the design doc; the acceptance test is the 128EX with its old Sharp LH2464-12 chips
+1. **Owner:** boot RAMDIAG milestone 1 on each machine (`docs/todo.md`): menu details (model, ROM, frame counts,
+   accelerator) and a few passes of results. Most useful first: the 128EX.
+2. Milestone 2: aux RAM, both language cards, zero page/stack (main and aux), the execution test; `sim65.py`
+   needs the //e memory switches (RAMRD, RAMWRT, ALTZP, language card) for its checks.
+3. Milestones 3–4 as in the design doc; the acceptance test is the 128EX with its old Sharp LH2464-12 chips
    refitted: RAMDIAG must report errors at 3.6 MHz only, in the right chips.
 
 ## Open questions

@@ -18,6 +18,8 @@ Plain Python 3, no other dependencies. Run commands from the repository root.
 ## Programs
 - `software/c019test/`: `python3 software/c019test/build.py` writes `dist/C019TEST.po`, a one-question
   hardware check (is `$C019` a VBL flag?). Applesoft on a ProDOS 2.4 boot disk.
+- `software/ramdiag/`: `python3 software/ramdiag/build.py` assembles RAMDIAG twice (`$1000`, `$B000`), makes the
+  relocation table, runs its model checks and writes `dist/RAMDIAG.po`. See `software/ramdiag/README.md`.
 
 Each program has `software/<name>/build.py`, which assembles it, runs its model checks (stopping on
 the first failure) and writes `dist/` (binary, `.po` disk). Builds must reproduce `dist/` byte for byte.

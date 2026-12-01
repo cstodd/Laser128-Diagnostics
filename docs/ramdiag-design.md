@@ -5,7 +5,19 @@ speed**, so a fault like the 128EX's slow DRAM (fine at 1 and 2.3 MHz, wrong at 
 `cstodd/Laser128-ROMHacks` `docs/laser128ex-3.6mhz-fault.md`) shows up in minutes, not days.
 Nothing here is built yet; this is the plan to review before writing code.
 
-## What it must do
+## Settled since the draft (2026-12-01)
+- **Chip maps for all four models** (`machines.md`): original U65/U66 main, U67/U68 aux (Tech Ref v1); New Laser
+  128 U36/U35 main, U39/U40 aux; 128EX U8/U9 main, U7/U10 aux (Tech Ref v2); EX/2 as the 128EX (inferred from
+  photos, shown as such). Bits 0–3 first in each pair.
+- **Model detection:** the ROM banner for the version, then VTech's own accelerator test (ROM `$CE4F`): time one
+  `$C019` frame at 2.3 MHz. `$C019` works on all four (C019TEST). The frame wait has a timeout, so a dead flag
+  can't hang RAMDIAG; it then reports "no VBL" and runs at 1 MHz only.
+- **Speed values are measured, not assumed.** The docs give `$C074` = `$00`/`$80`/`$C0`, but the ROM itself
+  writes `$40` (default) and `$56`/`$96`/`$D6` (bits 7–6 = 01/10/11). RAMDIAG times a frame after each speed
+  write and prints the counts (expected about 1419 at 1 MHz, if a frame is 17,024 cycles as on the original),
+  which also answers which values work and whether the New Laser 128 ignores them.
+
+
 1. Identify the model (`machines.md`): ROM version, accelerator present or not.
 2. Test all CPU-visible system RAM: main and aux, each `$0000–$BFFF` plus both language-card banks
    (`$D000–$DFFF` ×2, `$E000–$FFFF`), so 2 × 64K.

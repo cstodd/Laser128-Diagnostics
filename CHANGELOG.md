@@ -4,6 +4,12 @@ Newest first. Rule (see `CLAUDE.md`): add an entry at least every couple of hour
 session.
 
 ## 2026-12-01
+- **Original Laser 128 (S/N 59554):** RAM is four soldered TMM41464P-15 (8635/8636) at U65–U68; main/aux and bit
+  assignment unknown (no schematic). Photos of the RAM, the board, the J13 memory-expansion header and the
+  PLL daughterboard in `docs/ref/orig128-*`; a reading of the daughterboard (a guess) in `docs/machines.md`
+  (2af1dbb).
+- **C019TEST on all four:** original 83% ×3, EX/2 76/77/76%; all "works like a VBL flag". The EX/2's video timing
+  differs from the other three.
 - EX/2 serial number recorded: **1001583** (`CLAUDE.md`, `docs/machines.md`).
 - **128EX/2 RAM** from the owner's photos (`docs/ref/ex2-board*.webp`): socketed Toshiba -12 system RAM at
   U7–U10 and socketed NEC D41464C-15 shadow video RAM at U35/U36, the 128EX's U-numbers in the 128EX's places.

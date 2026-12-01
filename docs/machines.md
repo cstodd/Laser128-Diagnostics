@@ -53,7 +53,14 @@ RAMDIAG counts the ROM's 12-cycle loop over one `$C019` frame after each `$C074`
 | Machine | RAMDIAG | `$00` | `$40` | `$80` | `$C0` |
 |---|---|---|---|---|---|
 | 128EX S/N 1002869, 2026-12-01 | M1, CRC32 403bd4c3 | 1417 | 1417 | 3248 (×2.29) | 4677 (×3.30) |
+| 128EX/2 S/N 1001583, 2026-12-01 | M1, CRC32 403bd4c3 | 1417 | 1417 | 3248 (×2.29) | 4677 (×3.30) |
+| New Laser 128 S/N 151202, 2026-12-01 | M1, CRC32 403bd4c3 | 1417 | 1417 | 1417 | 1418 |
+| Original Laser 128 S/N 59554 (ROM 3.0X fitted), 2026-12-01 | M1, CRC32 403bd4c3 | 1417 (no `$C074` writes) | | | |
 
+- **All four have the same frame length** to within one loop (12 cycles), and the original's is documented as
+  17,024 cycles (Tech Ref v1). The EX/2's different `$C019` duty (76–77%) is not a different frame length.
+- **The New Laser 128 ignores `$C074`:** the same count at every value (the 1418 is one loop of jitter).
+- **The EX/2's speeds equal the 128EX's**, count for count.
 - `$00` and `$40` are both 1 MHz. 1417 loops is about 17,000 cycles, which fits a 17,024-cycle frame (64 × 266, as
   on the original) or the //e's 17,030; the loop's overhead is too coarse to tell them apart.
 - The ratios are the speed *of this loop*, which reads `$C019` every 12 cycles. If each I/O read costs about 0.5 µs

@@ -4,6 +4,10 @@ Newest first. Rule (see `CLAUDE.md`): add an entry at least every couple of hour
 session.
 
 ## 2026-12-01
+- **RAMDIAG M1 on the other three** (CRC32 403bd4c3, owner's runs), all detected correctly, 3 full passes, no errors:
+  EX/2 (S/N 1001583) frames 1417/1417/3248/4677, the same as the 128EX; New Laser 128 (S/N 151202) 1417 at every
+  `$C074` value, "accelerator: no", so it ignores `$C074`; original (S/N 59554, ROM 3.0X fitted) 1417. All four
+  share one frame length to within 12 cycles.
 - **RAMDIAG M1 on the 128EX** (S/N 1002869, CRC32 403bd4c3, owner's run): model, ROM 6.0X and accelerator
   detected; frame counts 1417/1417/3248/4677 at `$C074` = 00/40/80/C0 (×2.29 and ×3.30 in the timing loop);
   4 full passes of main RAM at 1, 2.3 and 3.6 MHz with no errors, as expected with the 41464-10 chips. Screen photo

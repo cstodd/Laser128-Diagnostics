@@ -12,20 +12,16 @@ for the first program, **RAMDIAG** (`docs/ramdiag-design.md`). No program code y
 | Tools (`software/`, `tools/`) | copied from Laser128-ROMHacks; import cleanly |
 | Machine facts (`docs/machines.md`) | RAM chip maps for all four: original (Tech Ref v1), New 128 and 128EX (Tech Ref v2), EX/2 (inferred from the 128EX) |
 | C019TEST (`software/c019test/`) | built (CRC32 8f73b24a); works on all four machines (83%; EX/2 76–77%) |
-| RAMDIAG (`software/ramdiag/`) | milestone 1 built and model-checked (disk CRC32 403bd4c3): detection, menu, main RAM at all speeds. **128EX S/N 1002869: works**, no errors in 4 passes; other machines to run |
+| RAMDIAG (`software/ramdiag/`) | milestone 1 built and model-checked (disk CRC32 403bd4c3): detection, menu, main RAM at all speeds. **works on all four machines** (owner's runs, no errors) |
 
 ## Next
-1. **Owner:** RAMDIAG milestone 1 on the New Laser 128, the EX/2 and the original (`docs/todo.md`). The 128EX is
-   done.
-2. Milestone 2: aux RAM, both language cards, zero page/stack (main and aux), the execution test; `sim65.py`
+1. Milestone 2: aux RAM, both language cards, zero page/stack (main and aux), the execution test; `sim65.py`
    needs the //e memory switches (RAMRD, RAMWRT, ALTZP, language card) for its checks.
-3. Milestones 3–4 as in the design doc; the acceptance test is the 128EX with its old Sharp LH2464-12 chips
+2. Milestones 3–4 as in the design doc; the acceptance test is the 128EX with its old Sharp LH2464-12 chips
    refitted: RAMDIAG must report errors at 3.6 MHz only, in the right chips.
 
 ## Open questions
 - EX/2: which chip holds which bits is inferred from the 128EX, not confirmed (no EX/2 schematic).
-- Do the New Laser 128, 128EX and EX/2 keep the original's 64-cycle, 266-line frame? (Only affects the expected
-  frame counts RAMDIAG prints, not detection.)
 
 ## Decisions
 - RAMDIAG (2026-12-01): menu first (RETURN starts the defaults), quick check then full passes, count errors and

@@ -3,9 +3,10 @@
 Checks only real machines can answer. Tick them off here and put the results in the topic doc
 (`machines.md`), with the machine's serial number.
 
-- [ ] **RAMDIAG milestone 1** (`software/ramdiag/dist/RAMDIAG.po`, CRC32 403bd4c3) on each machine.
+- [x] **RAMDIAG milestone 1** (`software/ramdiag/dist/RAMDIAG.po`, CRC32 403bd4c3) on each machine.
       - [x] 128EX S/N 1002869 (2026-12-01): detected correctly, frames 1417/1417/3248/4677, 4 passes, no errors.
-      - [ ] New Laser 128, EX/2, original.
+      - [x] EX/2 S/N 1001583, New Laser 128 S/N 151202, original S/N 59554 (ROM 3.0X): all detected correctly,
+            3 full passes each, no errors (2026-12-01).
       Report: the menu's model line, ROM version, frame counts and accelerator line; then the results after a
       few passes (RETURN starts with the defaults; any key stops). Main RAM only so far.
 - [x] **`$C019` on the other machines** (C019TEST, `software/c019test/dist/C019TEST.po`, CRC32 8f73b24a):
@@ -18,5 +19,6 @@ Checks only real machines can answer. Tick them off here and put the results in 
 - [x] Original Laser 128 chip map: answered from the owner's Tech Ref v1 (sheet E-9), no hardware check needed.
 - [x] EX/2 serial number: 1001583 (2026-12-01).
 - [x] New Laser 128 RAM U-numbers match the Tech Ref (U35, U36, U39, U40): owner's photo, 2026-12-01.
-- [ ] *(later)* Confirm the New Laser 128's `$C074` writes don't change the speed (RAMDIAG's detection screen will
+- [x] New Laser 128: `$C074` writes don't change the speed (RAMDIAG M1: 1417 at every value, 2026-12-01).
+      Was: confirm the New Laser 128's `$C074` writes don't change the speed (RAMDIAG's detection screen will
       show it: its frame counts should be the same at every setting).

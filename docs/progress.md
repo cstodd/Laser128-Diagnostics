@@ -10,21 +10,20 @@ for the first program, **RAMDIAG** (`docs/ramdiag-design.md`). No program code y
 | Part | Status |
 |---|---|
 | Tools (`software/`, `tools/`) | copied from Laser128-ROMHacks; import cleanly |
-| Machine facts (`docs/machines.md`) | New 128 (confirmed by photo) and 128EX RAM maps; original and EX/2 need photos |
+| Machine facts (`docs/machines.md`) | RAM maps: New 128 (Tech Ref + photo), 128EX (Tech Ref), EX/2 (photo, inferred from the 128EX); original needs photos |
 | C019TEST (`software/c019test/`) | built (CRC32 8f73b24a); 83%, works, on the 128EX and the New Laser 128 |
 | RAMDIAG | designed, not started |
 
 ## Next
-1. Owner's hardware checks (`docs/todo.md`): RAM photos of the original and the EX/2.
+1. Owner's hardware checks (`docs/todo.md`): RAM photos of the original Laser 128; the EX/2's serial number.
 2. Review the RAMDIAG design with the owner, then milestone 1: framework, model detection, main RAM with
    self-relocation at 1 MHz, with model checks (`sim65.py` needs the //e memory switches and fault injection).
 3. Milestones 2–4 as in the design doc; the acceptance test is the 128EX with its old Sharp LH2464-12 chips
    refitted: RAMDIAG must report errors at 3.6 MHz only, in the right chips.
 
 ## Open questions
-- RAM chip maps for the original Laser 128 and the EX/2 (not in the Tech Ref v2).
-- Does the EX/2 have shadow video RAM like the 128EX? (Affects nothing in RAMDIAG, but belongs in
-  `machines.md`.)
+- RAM chip map for the original Laser 128 (not in the Tech Ref v2). EX/2: which chip holds which bits is inferred
+  from the 128EX, not confirmed.
 
 ## Decisions
 - Accelerator detection (2026-12-01): time one frame on `$C019` at 2.3 MHz, the same test VTech's ROMs 3.5–6.0

@@ -8,7 +8,7 @@ What the diagnostics need to know about each machine. Every fact has a source; *
 | Original Laser 128 | VTech 860801/860915, 2.7, 2.9, 3.0 | 1 MHz | 128K (main + aux) | Quad Hi-Res; no `$C074` |
 | New Laser 128 | 3.3, 3.5, probably some 4.x | 1 MHz | 128K | redesigned gate arrays; `$C074` written by the ROM but no accelerator (to confirm) |
 | 128EX | 4.x, 6.0 | 1 / 2.3 / 3.6 MHz | 128K + 64K shadow video RAM | 1 MB expansion RAM card fitted |
-| 128EX/2 | 6.1 | 1 / 2.3 / 3.6 MHz | 128K (+ video RAM, ?) | MSM6242 clock at `$C078`, MIDI |
+| 128EX/2 | 6.1 | 1 / 2.3 / 3.6 MHz | 128K + 64K shadow video RAM (photo) | MSM6242 clock at `$C078`, MIDI |
 
 Source: `cstodd/Laser128-ROMHacks` `docs/models-and-versions.md` (ROM survey, the 1989 User's Guide, the 1988 EX/2
 ad). Owner's machines: see `CLAUDE.md`. Note the owner's New Laser 128 runs ROM 6.0, so **the ROM alone can't
@@ -54,12 +54,21 @@ Each 64K bank is two 64K × 4 DRAMs (18-pin, 4464 / 41464 type): one holds data 
 | Original Laser 128 | ? | ? | ? | ? | not in the Tech Ref v2: owner's photos (todo) |
 | New Laser 128 | **U36** | **U35** | **U39** | **U40** | Tech Ref v2 D-93 ("New Laser 128 sheet 3 of 6"): U36 MRD0–3, U35 MRD4–7, U39 ARD0–3, U40 ARD4–7; buffers U42 (main, MAINOE), U43 (aux, AUXOE); `docs/ref/new128-system-ram-d93.png`. **Board confirmed** on S/N 151202 (owner's photo) |
 | 128EX | **U8** | **U9** | **U7** | **U10** | Tech Ref v2 D-100 (128EX sheet 2): U8 D0–3 and U9 D4–7 on RCAS; U7 D0–3 and U10 D4–7 on ACAS (A = aux, as the New 128 sheet labels it); buffer U17; `docs/ref/128ex-system-ram-d100.png`. Service text (D-88): "U7, U8, U9 and U10 are the system RAM" |
-| 128EX/2 | ? | ? | ? | ? | not in the Tech Ref v2: owner's photos (todo) |
+| 128EX/2 | U8 *(inferred)* | U9 *(inferred)* | U7 *(inferred)* | U10 *(inferred)* | not in the Tech Ref v2. Owner's photos show the 128EX's U-numbers in the 128EX's places (main RAM U7–U10, video RAM U35/U36, disk RAM U37), so the 128EX map is assumed; which chip holds which bits is **not confirmed** (a real fault, or the EX/2 schematic, would confirm it) |
 
 Other RAM, not tested by the CPU: 128EX video shadow RAM U35/U36 (D-100; written along with display memory, read
 only by the video circuit, so faults show on screen, not in RAMDIAG); disk-controller RAM U37 (D-86/D-88).
 
 Hardware notes:
+- 128EX/2, owner's EX/2 (S/N not yet recorded; owner's photos from an Applefritter thread, 2026-12-01:
+  `docs/ref/ex2-board*.webp`): system RAM **U7–U10, socketed**, Toshiba (T logo) 18-pin, read by the owner as
+  "TMM4164CP-12"; an 18-pin part is 64K × 4, so presumably a TMM41464-family -12 (120 ns). In a box marked "RAM"
+  near the keyboard, in the order U10, U9, U8, U7, as on the 128EX. Shadow video RAM **U35, U36, socketed**: NEC
+  D41464C-15 (150 ns), date code about 8808 (owner's reading), in a box marked "RAM" in the New Laser 128's main-RAM
+  place. Next to them U37, Hyundai HY6116ALP-10 (2K × 8 SRAM, 8918A), the disk-controller RAM as on the 128EX.
+  The clock card (OKI M6242, battery) and a memory expansion card are also visible.
+  The EX/2 runs at 3.6 MHz on -12 system RAM, the same speed grade that was marginal in the 128EX (another
+  maker, though): a good RAMDIAG target.
 - New Laser 128 S/N 151202 (owner's photo, 2026-12-01, `docs/ref/new128-ram-photo-151202.webp`): four Toshiba
   **TMM41464AP-12** (64K × 4, 120 ns), date code 8729 (week 29 of 1987), **soldered**, in a box marked "RAM" at
   the right rear under the disk drive, in front of the mouse and parallel ports. From the back (ports) to the front

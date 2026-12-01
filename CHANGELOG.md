@@ -4,6 +4,9 @@ Newest first. Rule (see `CLAUDE.md`): add an entry at least every couple of hour
 session.
 
 ## 2026-12-01
+- **128EX/2 RAM** from the owner's photos (`docs/ref/ex2-board*.webp`): socketed Toshiba -12 system RAM at
+  U7–U10 and socketed NEC D41464C-15 shadow video RAM at U35/U36, the 128EX's U-numbers in the 128EX's places.
+  So the EX/2 has shadow video RAM, and RAMDIAG will use the 128EX chip map for it (inferred, not confirmed).
 - **New Laser 128 (S/N 151202):** C019TEST reads 83% in all three runs, "works like a VBL flag", the same as the
   128EX. RAM photo (`docs/ref/new128-ram-photo-151202.webp`): four soldered Toshiba TMM41464AP-12 (8729),
   U35/U36 main and U39/U40 aux from back to front, confirming the Tech Ref map.

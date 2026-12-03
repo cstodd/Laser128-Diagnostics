@@ -40,7 +40,7 @@ for b in c019test ramdiag zpprobe zphunt keytest; do python3 software/$b/build.p
 ```
 
 Current CRC32s: C019TEST 8f73b24a, RAMDIAG 71a926d0, ZPPROBE (version 5) 8564772d, ZPHUNT a4360155, KEYTEST
-bb8ee782. RAMDIAG's build takes about 45 s (its model checks), the others a few seconds.
+c8bcdce0. RAMDIAG's build takes about 45 s (its model checks), the others a few seconds.
 
 `software/sim65.py` is shared with `cstodd/Laser128-ROMHacks`: copy it there after changing it, and check that
 repo's builds still reproduce (`for b in software/*/build.py; do python3 $b; done`, then `git status`).

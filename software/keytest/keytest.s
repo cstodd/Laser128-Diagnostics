@@ -23,14 +23,15 @@ START:  SEI
         STA $C004
         STA $C008
         STA $C00C
-        STA $C00E
+        STA $C00F          ; alternate characters: MouseText (triangles, arrows) and inverse lower case
         LDA $C082
         LDA $03F3          ; spoil the power-up byte: Ctrl-Reset reboots
         EOR #$5A
         STA $03F4
 MENU:   LDX #$FF
         TXS
-        JSR HOME
+        STX FLKEY          ; no key flashing
+        JSR KHOME
         JSR PRINTI
         .aschi "KEYTEST: THE LASER 128 KEYBOARD"
         .byte $8D,$8D
@@ -42,7 +43,9 @@ MENU:   LDX #$FF
         .byte $8D
         .aschi "A KEY THAT DOES NOTHING IS SKIPPED"
         .byte $8D
-        .aschi "AFTER 10 SECONDS."
+        .aschi "AFTER 10 SECONDS. A WRONG KEY DOESN'T"
+        .byte $8D
+        .aschi "COUNT: JUST PRESS THE RIGHT ONE."
         .byte $8D,$8D
         .aschi "RETURN: START THE TEST"
         .byte $8D
@@ -58,7 +61,7 @@ MN1:    JSR GETKEY
         JMP FREE
 
 ; ---------------------------------------------------------------- guided test
-GUIDED: JSR HOME
+GUIDED: JSR KHOME
         JSR PRINTI
         .aschi "KEYTEST: PRESS THE FLASHING KEY"
         .byte $8D,0
@@ -77,6 +80,7 @@ GD2:    STZ RES,X
         DEX
         BPL GD2
         STZ STEP
+        STZ RETRIES
 GD3:    JSR DOSTEP
         INC STEP
         LDA STEP
@@ -84,7 +88,13 @@ GD3:    JSR DOSTEP
         BNE GD3
         JMP SUMMARY
 
-; draw map key X: A = 0 normal, 1 inverse, 2 flashing
+;the screen cleared, alternate characters on (RAMDIAG's HOME selects the primary set)
+KHOME:  JSR HOME
+        STA $C00F
+        RTS
+
+; draw map key X: A = 0 normal, 1 inverse. Flashing is done in software (TICK), because the alternate
+; character set, which has MouseText, has no flashing characters.
 DRAWKEY:
         STA DMODE
         LDA KY,X
@@ -107,24 +117,19 @@ DK1:    LDY DOFF
         BNE DK1
         RTS
 
-; A = character (high-bit ASCII) -> screen code for DMODE (0 normal, 1 inverse, 2 flashing)
+; A = label byte -> screen code for DMODE (0 normal, 1 inverse). Bytes below $80 are MouseText glyphs, shown
+; as they are (there is no inverse MouseText; their labels carry a blank that turns inverse instead).
 CHARMODE:
+        CMP #$80
+        BCC CM9
         LDX DMODE
         BEQ CM9
         AND #$7F
-        CMP #$60           ; lower case: shown as upper case
-        BCC CM1
-        AND #$5F
-CM1:    CPX #1
-        BNE CM3
-        CMP #$40           ; inverse: $40-$5F -> $00-$1F, $20-$3F stays
-        BCC CM2
-        AND #$1F
-CM2:    RTS
-CM3:    CMP #$40           ; flashing: $40-$5F stays, $20-$3F -> $60-$7F
-        BCS CM2
-        ORA #$40
-        RTS
+        CMP #$40           ; inverse: $20-$3F stays
+        BCC CM9
+        CMP #$60           ; $60-$7F stays (inverse lower case and ` in the alternate set)
+        BCS CM9
+        AND #$1F           ; $40-$5F -> $00-$1F
 CM9:    RTS
 
 ; store A at column X, row Y of text page 1
@@ -139,13 +144,14 @@ PUTAT:  PHA
         STA (SCRP),Y
         RTS
 
-; one step of the guided test
+; one step of the guided test. A wrong code doesn't end the step: it is shown, and the test waits for the right
+; key again (a slip mustn't throw the test off). The step ends as WRONG only if 10 s pass after a wrong code with
+; no right one. Kind 3 (CAPS LOCK) never looks at $C010: a latched CAPS LOCK may read as a held key.
 DOSTEP: LDX STEP
         LDA SKEY,X
-        TAX
-        STX KI
-        LDA #2
-        JSR DRAWKEY
+        STA KI
+        LDA SKIND,X
+        STA KIND
         LDA #PROMPTROW     ; the prompt
         STA CROW
         STZ CCOL
@@ -179,21 +185,29 @@ DOSTEP: LDX STEP
         LDX #0
         JSR PRNTH
         JSR CROUT
-        LDX STEP           ; wait until no key is held (up to 3 s)
-        LDA SKIND,X
-        STA KIND
+        STZ WRONGN
+        LDX KI             ; the key flashes (TICK)
+        STX FLKEY
+        STZ FLCNT
+        LDA #1
+        STA FLPH
+        JSR DRAWKEY
         STZ FRAMES
         STZ FRAMES+1
-DS1:    JSR TICK
+        LDA KIND
+        CMP #3
+        BEQ DS2
+DS1:    JSR TICK           ; wait until no key is held (up to 3 s)
         LDA FRAMES
         CMP #180
         BCS DS2
         JSR HELD
         BMI DS1
 DS2:    BIT $C010          ; clear the strobe
-        STZ FRAMES
+DSW:    STZ FRAMES         ; (again after a wrong key: 10 s more)
         STZ FRAMES+1
         STZ EXTRA
+        STZ HOLDF
         LDA #$FF
         STA GOT
 DS3:    JSR TICK           ; wait for the press
@@ -203,22 +217,71 @@ DS3:    JSR TICK           ; wait for the press
         LDA FRAMES
         CMP #<NONEWAIT
         BCC DS4
-        LDA #4             ; NONE
+        LDA WRONGN         ; time's up: WRONG if a wrong code came, else NONE
+        BEQ DS3B
+        LDA WRONGC
+        STA GOT
+        LDA #2
+        JMP DSEND
+DS3B:   LDA #4
         JMP DSEND
 DS4:    LDA KIND
-        BNE DS5
+        CMP #1
+        BEQ DS5
+        CMP #2
+        BEQ DS5
         LDA $C000
-        BPL DS3
-        AND #$7F
+        BMI DS4D
+        JMP DS3
+DS4D:   AND #$7F
         STA GOT
-        BRA DS6
+        LDX STEP
+        CMP SE1,X
+        BEQ DS6
+        CMP SE2,X
+        BEQ DS6
+        STA WRONGC         ; a wrong code: say so, wait for the key to be let go, then wait again
+        INC WRONGN
+        INC RETRIES
+        BNE DS4A
+        DEC RETRIES        ; (stays at 255)
+DS4A:   BIT $C010
+        JSR SHOWWRONG
+        STZ FRAMES
+        STZ FRAMES+1
+DS4B:   JSR TICK
+        LDA FRAMES         ; at least 1/3 s
+        CMP #20
+        BCC DS4B
+        LDA KIND
+        CMP #3
+        BEQ DS4C
+        LDA FRAMES+1       ; at most about 4 s
+        BNE DS4C
+        JSR HELD
+        BMI DS4B
+DS4C:   BIT $C010
+        JMP DSW
 DS5:    JSR APPLE
-        BPL DS3
+        BMI DS5A
+        JMP DS3
+DS5A:
         LDA #$80           ; the Apple key is down
         STA ALAST
 DS6:    BIT $C010          ; clear the strobe
         STZ FRAMES
         STZ FRAMES+1
+        LDA KIND
+        CMP #3
+        BNE DS7
+DS6A:   JSR TICK           ; CAPS LOCK steps: no hold time; count codes in the next 1/3 s
+        JSR NEWCODE
+        BCC DS6B
+        INC EXTRA
+DS6B:   LDA FRAMES
+        CMP #20
+        BCC DS6A
+        BRA DS13
 DS7:    JSR TICK           ; while held: count extra codes
         LDA FRAMES+1
         CMP #>MAXHOLD
@@ -249,17 +312,7 @@ DS10:   JSR TICK           ; TAIL frames after release
 DS11:   LDA FRAMES
         CMP #TAIL
         BCC DS10
-        LDX STEP           ; the verdict
-        LDA KIND
-        BNE DS13           ; Apple keys: no code to check
-        LDA GOT
-        CMP SE1,X
-        BEQ DS13
-        CMP SE2,X
-        BEQ DS13
-        LDA #2             ; WRONG
-        BRA DSEND
-DS13:   LDA EXTRA
+DS13:   LDA EXTRA          ; the verdict (the code is right to get here)
         BEQ DS14
         LDA #3             ; DOUBLE
         BRA DSEND
@@ -270,13 +323,17 @@ DSEND:  LDX STEP
         STA RGOT,X
         LDA EXTRA
         STA REXTRA,X
+        LDA #$FF           ; stop flashing
+        STA FLKEY
         LDA RES,X          ; the map: inverse when OK, normal otherwise
         CMP #1
         BEQ DSE1
         LDA #0
 DSE1:   LDX KI
         JSR DRAWKEY
-        LDA #PROMPTROW+3   ; feedback line
+        LDY #PROMPTROW+3   ; feedback line
+        JSR CLRROW
+        LDA #PROMPTROW+3
         STA CROW
         STZ CCOL
         JSR PRINTI
@@ -294,6 +351,8 @@ DSE1:   LDX KI
         LDA RES,X
         CMP #1
         BNE DSE2
+        LDA HOLDF
+        BEQ DSE2
         JSR PRINTI
         .aschi ", HELD "
         .byte 0
@@ -305,16 +364,32 @@ DSE1:   LDX KI
         JSR PRINTI
         .aschi "/60 S"
         .byte 0
-DSE2:   JSR PRINTI
-        .aschi "          "
+DSE2:   RTS
+
+; "WRONG KEY $xx" on the line below the prompt, with the names of the keys that send it
+SHOWWRONG:
+        LDY #PROMPTROW+2
+        JSR CLRROW
+        LDA #PROMPTROW+2
+        STA CROW
+        STZ CCOL
+        JSR PRINTI
+        .aschi "WRONG KEY $"
+        .byte 0
+        LDA WRONGC
+        JSR PRBYTE
+        JSR PRINTI
+        .aschi ": TRY AGAIN (10 S: SKIP)"
         .byte 0
         RTS
 
 ; N flag: a key (or this step's Apple key) is held now. Reading $C010 also clears the strobe, so NEWCODE is
 ; always checked first.
 HELD:   LDA KIND
+        BEQ HC
+        CMP #3
         BNE APPLE
-        LDA $C010
+HC:     LDA $C010
         RTS
 APPLE:  CMP #1
         BNE AP2
@@ -326,8 +401,10 @@ AP2:    LDA $C062          ; closed Apple
 ; C=1 if a new code (or a new press of this step's Apple key) arrived
 NEWCODE:
         LDA KIND
+        BEQ NC0
+        CMP #3
         BNE NC2
-        LDA $C000
+NC0:    LDA $C000
         BPL NC1
         BIT $C010
         SEC
@@ -353,23 +430,43 @@ TICK:   LDA $C019
         CMP #0
         BNE TK1
         INC FRAMES
-        BNE TK1
+        BNE TK0
         INC FRAMES+1
+TK0:    LDA FLKEY          ; flash the key being asked for: 16 frames each way
+        BMI TK1
+        INC FLCNT
+        LDA FLCNT
+        CMP #16
+        BCC TK1
+        STZ FLCNT
+        PHX
+        PHY
+        LDA FLPH
+        EOR #1
+        STA FLPH
+        LDX FLKEY
+        JSR DRAWKEY
+        PLY
+        PLX
 TK1:    RTS
 
-; clear rows PROMPTROW..PROMPTROW+3
+; clear rows PROMPTROW..PROMPTROW+2 (the LAST line below stays until the next verdict)
 CLRLINES:
         LDY #PROMPTROW
-CL1:    LDX #39
+CL1:    JSR CLRROW
+        INY
+        CPY #PROMPTROW+3
+        BNE CL1
+        RTS
+
+; clear row Y (Y kept)
+CLRROW: LDX #39
 CL2:    LDA #$A0
         PHY
         JSR PUTAT
         PLY
         DEX
         BPL CL2
-        INY
-        CPY #PROMPTROW+4
-        BNE CL1
         RTS
 
 ; short name of step X (for the summary and feedback)
@@ -392,10 +489,9 @@ PRRES:  TAX
 
 ; ---------------------------------------------------------------- summary
 SUMMARY:
-        LDA #PROMPTROW
-        STA CROW
-        STZ CCOL
         JSR CLRLINES
+        LDY #PROMPTROW+3
+        JSR CLRROW
         LDA #PROMPTROW-1
         STA CROW
         STZ CCOL
@@ -496,8 +592,18 @@ SM7:    INC SRES
         CMP #6
         BEQ SM8
         JMP SM3
-SM8:
+SM8:    LDA RETRIES        ; wrong keys that were then pressed right
+        BEQ SM9
         JSR PRINTI
+        .aschi "WRONG KEYS RETRIED: "
+        .byte 0
+        LDA RETRIES
+        STA NUM
+        STZ NUM+1
+        STZ PADF
+        JSR PRDEC
+        JSR CROUT
+SM9:    JSR PRINTI
         .byte $8D
         .aschi "ANY KEY: MENU   CTRL-RESET: QUIT"
         .byte 0
@@ -508,7 +614,7 @@ PRRESN: LDA SRES           ; result name for SRES, upper case
         JMP PRRES
 
 ; ---------------------------------------------------------------- free mode
-FREE:   JSR HOME
+FREE:   JSR KHOME
         JSR PRINTI
         .aschi "FREE MODE: PRESS ANY KEY"
         .byte $8D
@@ -630,7 +736,14 @@ FS2:    JSR PRINTI
         .aschi " "
         .byte 0
         LDA $C062
-        JMP PRUPDN
+        JSR PRUPDN
+        LDA #11            ; $C063: SHIFT on a //e with the shift-key wire; unknown on a Laser
+        STA CROW
+        STZ CCOL
+        JSR PRINTI
+        .aschi "$C063 (SHIFT?): "
+        .byte 0
+        LDA $C063
 PRUPDN: BMI PU1
         JSR PRINTI
         .aschi "UP  "
@@ -673,5 +786,11 @@ RCNT:   .byte 0,0,0,0,0
 PRESSES: .byte 0,0
 DOUBLES: .byte 0,0
 PRESSF: .byte 0
+FLKEY:  .byte $FF
+FLCNT:  .byte 0
+FLPH:   .byte 0
+WRONGN: .byte 0
+WRONGC: .byte 0
+RETRIES: .byte 0
 CROW:   .byte 0
 CCOL:   .byte 0

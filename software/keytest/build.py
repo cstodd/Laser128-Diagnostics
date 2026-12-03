@@ -76,21 +76,26 @@ for i, ch in enumerate('123'):
     KEYS.append(k(ch, 31 + 2 * i, 7, code('KEYPAD ' + ch, 'K' + ch, ord(ch))))
 KEYS.append(k('EN', 37, 7, code('ENTER', 'ENT', 0x0D)))
 # row 8: CAPS ` open-Apple SPACE closed-Apple arrows | 0 .
-KEYS.append(k('CAP', 0, 8, code('CAPS LOCK ON, THEN A', 'CAPS', 0x41),
-              code('CAPS LOCK OFF AGAIN, THEN A', 'CAPS', 0x61)))
+# CAPS LOCK latches: kind 3 = judge the code only, never $C010 (the owner's first run, 2026-12-03: with CAPS LOCK
+# on, the test waited as if a key were held until it was turned off again)
+KEYS.append(k('CAP', 0, 8, ('CAPS LOCK ON, THEN A', 'CAPS', 3, 0x41, 0x41),
+              ('CAPS LOCK OFF AGAIN, THEN A', 'CAPS', 3, 0x61, 0x61)))
 KEYS.append(k('`', 4, 8, code('` (LEFT OF OPEN APPLE)', '`', 0x60)))
-KEYS.append(k('OA', 6, 8, ('OPEN APPLE (LEFT OF SPACE)', 'OAPL', 1, 0, 0)))
+# MouseText (alternate character set): a character below ' ' in a label or prompt is glyph $40 + it. On the Laser
+# the Apple keys are triangles; MouseText $40 (closed Apple) and $41 (open Apple) should show them as on the keys.
+KEYS.append(k('\x01 ', 6, 8, ('OPEN TRIANGLE \x01 (LEFT OF SPACE)', 'OTRI', 1, 0, 0)))
 KEYS.append(k('SPACE', 9, 8, code('SPACE BAR', 'SPC', 0x20)))
-KEYS.append(k('CA', 15, 8, ('CLOSED APPLE (RIGHT OF SPACE)', 'CAPL', 2, 0, 0)))
-for i, (lab, name, c) in enumerate([('<', 'LEFT ARROW', 0x08), ('>', 'RIGHT ARROW', 0x15),
-                                    ('V', 'DOWN ARROW', 0x0A), ('^', 'UP ARROW', 0x0B)]):
-    KEYS.append(k(lab, 18 + 2 * i, 8, code(name, lab + 'AR' if lab not in '<>' else ('LAR' if lab == '<' else 'RAR'), c)))
+KEYS.append(k('\x00 ', 15, 8, ('CLOSED TRIANGLE \x00 (RIGHT OF SPACE)', 'CTRI', 2, 0, 0)))
+# arrows: MouseText glyphs $48, $55, $4A, $4B (the same numbers as their codes + $40)
+for i, (short, name, c) in enumerate([('LAR', 'LEFT ARROW', 0x08), ('RAR', 'RIGHT ARROW', 0x15),
+                                      ('DAR', 'DOWN ARROW', 0x0A), ('UAR', 'UP ARROW', 0x0B)]):
+    KEYS.append(k(chr(c) + ' ', 18 + 2 * i, 8, code(name + ' ' + chr(c), short, c)))
 KEYS += [k('0', 31, 8, code('KEYPAD 0', 'K0', 0x30)), k('.', 33, 8, code('KEYPAD .', 'K.', 0x2E))]
 
 
 def hi(text, zero=False):
     """High-bit ASCII as .byte (the assembler can't take ; or \" inside .aschi strings)."""
-    b = [ord(c) | 0x80 for c in text] + ([0] if zero else [])
+    b = [(0x40 | ord(c)) if c < ' ' else (ord(c) | 0x80) for c in text] + ([0] if zero else [])
     return '        .byte ' + ','.join('$%02X' % v for v in b)
 
 
@@ -164,11 +169,15 @@ class KLaser(rb.Laser):
         super().__init__(prog, banner=None, accel=False)
         s.script, s.ev = list(script), None
         s.strobe, s.code_, s.next_at = False, 0, 40
+        s.caps = False                              # modelled: CAPS LOCK latched reads as a held key on $C010
     def frame(s): return int(s.t // 17024)
     def step(s):
         f = s.frame()
         if s.ev is None and s.script and f >= s.next_at:
             a = s.script.pop(0)
+            while a[0] == 'caps':                   # ('caps', on): instant
+                s.caps = a[1]
+                a = s.script.pop(0)
             if a[0] == 'none':
                 s.ev = (a, f, a[1])
             else:
@@ -199,7 +208,7 @@ class KLaser(rb.Laser):
             return (0x80 | s.code_) if s.strobe else s.code_
         if a == 0xC010:
             s.strobe = False
-            return 0x80 if s.held('code') else 0
+            return 0x80 if (s.held('code') or s.caps) else 0
         if a in (0xC061, 0xC062):
             return 0x80 if (s.ev and s.ev[0][0] == 'apple' and s.ev[0][1] == a - 0xC060 and s.held('apple')) else 0
         return super().rd(a)
@@ -251,22 +260,29 @@ def main():
     for i, st in steps:
         if st[1] == 'F7':
             script.append(('none', 700))
-        elif st[2]:
+        elif st[2] in (1, 2):
             script.append(('apple', st[2], 20))
+        elif st[2] == 3:                                      # CAPS LOCK on, A, ... off, a
+            script += [('caps', st[3] == 0x41), ('code', st[3], 20, [])]
+        elif st[1] == 'Q':                                    # a slip: W first, then Q (must not advance)
+            script += [('code', 0x77, 20, []), ('code', 0x71, 20, [])]
         elif st[1] == 'E':
             script.append(('code', st[3], 20, [3]))
-        elif st[1] == '[':
-            script.append(('code', 0x7B, 20, []))
+        elif st[1] == '[':                                    # [ always sends {: WRONG after 10 s
+            script += [('code', 0x7B, 20, []), ('none', 700)]
         else:
             script.append(('code', st[3], 20, []))
     script.append(('code', 0x20, 10, []))                     # any key: back to the menu
     m, text, rows = run(script)
     summ = text[text.rindex('DONE: '):]
     shot = SHOT['rows']
-    def ch(c):                                        # screen code -> text: inverse as lower case, flashing as *
+    MT = {0x40: '\u25b2', 0x41: '\u25b3', 0x48: '\u2190', 0x55: '\u2192', 0x4A: '\u2193', 0x4B: '\u2191'}
+    def ch(c):                                        # screen code -> text: inverse as lower case (blank: #)
         if c >= 0xA0: return chr(c & 0x7F)
+        if c == 0x20: return '#'
         if c < 0x40: return (chr(c + 0x40) if c < 0x20 else chr(c)).lower()
-        return '*'
+        if c < 0x60: return MT.get(c, '?')            # MouseText
+        return chr(c)                                 # inverse lower case / `
     screen = [''.join(ch(c) for c in r).rstrip() for r in shot]
     for r in range(3, 9):
         assert screen[r].strip(), screen
@@ -274,7 +290,10 @@ def main():
     assert ('DONE: %d OF %d OK (INVERSE ON THE MAP).' % (n - 3, n)) in summ, summ
     assert 'WRONG: [=7B' in summ and 'DOUBLE: E(2)' in summ and 'NONE: F7' in summ, summ
     assert 'STUCK' not in summ, summ
-    print('  model checks passed: %d keys OK; E double, [ wrong (7B), F7 none; Apple keys via $C061/$C062' % (n - 3))
+    assert 'WRONG KEYS RETRIED: 2' in summ, summ
+    assert 'WRONG KEY $77: TRY AGAIN' in text and 'WRONG KEY $7B' in text, text[-2000:]
+    print('  model checks passed: %d keys OK; E double, [ wrong (7B, after 10 s), F7 none; W before Q retried, not'
+          ' counted; CAPS LOCK steps pass with CAPS LOCK reading as a held key; Apple keys via $C061/$C062' % (n - 3))
     # free mode: F, then A with a bounce, then B; it never ends by itself, so run for a while and look
     m = KLaser(code, [('code', 0x46, 10, []), ('code', 0x41, 20, [3]), ('code', 0x42, 20, [])])
     m.putc = {sym['COUT']}

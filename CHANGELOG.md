@@ -4,6 +4,13 @@ Newest first. Rule (see `CLAUDE.md`): add an entry at least every couple of hour
 session.
 
 ## 2026-12-03
+- **KEYTEST c8bcdce0** (model-checked only), after the owner's first run of bb8ee782 (machine not recorded):
+  a wrong key no longer ends the step (it says `WRONG KEY $xx: TRY AGAIN` and waits; WRONG only after 10 s with no
+  right code; the summary counts the retries); the CAPS LOCK steps judge the code only, because CAPS LOCK on seemed
+  to read as a held key and paused the test, then counted a DOUBLE; the alternate character set, so the triangles
+  and arrows show as MouseText glyphs (the arrows were `< > V ^`, and `^` was mistaken for `/?`) and `` ` `` shows
+  inverse correctly, with the flashing done in software; the LAST line no longer vanishes at the next key; free
+  mode shows `$C063`. Owner's run: the open and closed triangles register at `$C061`/`$C062`.
 - **Session end:** docs brought up to date for a fresh session: README (program table), CLAUDE.md (start-here
   adds `keyboard-video-design.md` and the program READMEs), `docs/progress.md` (where we are, next steps in order:
   owner's KEYTEST runs, build VIDTEST, then RAMDIAG room/aux test), `docs/building.md` (shared code, current CRCs,

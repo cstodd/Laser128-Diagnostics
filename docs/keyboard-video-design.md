@@ -20,8 +20,10 @@ pp. 72–76 (PDF +3):
   PAUSE `$13`, BREAK `$03`; cursor keys `$08` `$15` `$0A` `$0B`.
 - **Hardware (Table 6.3):** `$C000` bit 7 = a key has been pressed, bits 0–6 the code; **`$C010` bit 7 = a key is
   held down now** (reading `$C010` also clears the strobe).
-- Expected but not yet checked on a Laser: the Apple keys read at `$C061` / `$C062` bit 7, as on a //c. Whether
-  SHIFT or CAPS LOCK can be read at all is not known.
+- The Apple keys (open and closed triangles) read at `$C061` / `$C062` bit 7, as on a //c (owner's first KEYTEST
+  run, 2026-12-03). SHIFT and CONTROL alone make no code. CAPS LOCK latches; while it is on, the test behaved as if
+  a key were held (`$C010` bit 7), which is a guess from that run, to confirm in free mode. Whether `$C063` reads
+  SHIFT (as on a //e with the shift-key wire) is not known.
 - The keyboard encoder of the original Laser 128 is an 8048 (U69, sheet E-9); the later models' is not known.
 - Whether the 128EX and EX/2 have the same 90-key layout is not confirmed (the owner can tell from the machines).
 
@@ -35,7 +37,9 @@ the video circuit reads it, so **RAMDIAG can't test it, but a video test can**: 
 The screen shows a small map of the keyboard. One key is highlighted; you press it; the test checks what arrives
 and moves on. Because the test knows which key it asked for, keys that share a code are no problem. For each key:
 - **OK**: one press, one code, the right code.
-- **WRONG**: a different code (wiring, matrix or switch fault, or the STD/ALT switch).
+- **WRONG**: a different code (wiring, matrix or switch fault, or the STD/ALT switch). After the owner's first run:
+  a wrong code doesn't end the step (a slip would throw the test off); the test says so and waits for the right
+  key, and only ends as WRONG if 10 s pass with no right code.
 - **DOUBLE**: two or more codes from one press (bounce: the "keyboard unreliable" symptom). Counted using `$C010`:
   codes that arrive while the key is still held down, faster than auto-repeat would send them.
 - **NONE**: nothing within a timeout (about 10 seconds), so a dead key can't stall the test; it moves on by itself.

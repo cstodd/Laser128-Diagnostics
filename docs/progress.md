@@ -18,11 +18,12 @@ concluded as far as software can go: a slow main chip makes the 128EX silently d
 | RAMDIAG (`software/ramdiag/`) | **milestone 3 works** (CRC32 71a926d0; owner's runs on the 128EX, 2026-12-03). Milestone 2 works on all four machines and passed the acceptance test. Image 8,134 of 8,192 bytes: full |
 
 ## Next
-1. Make room in RAMDIAG (the image is nearly 8K) before adding anything; then run the aux test entirely from aux
+1. *(after KEYTEST/VIDTEST)* Make room in RAMDIAG (the image is nearly 8K) before adding anything; then run the aux test entirely from aux
    RAM (kernel in the aux language card, ALTZP on) and run M3 on the other three machines.
 2. Optional, owner: the scope on WE/CAS of U8/U9 during a ZPHUNT failure (why the 128EX drops writes); ZPPROBE 5's
    full screens; the Sharp chips through the RetroChipTester (`docs/todo.md`).
-3. Later modules (`docs/ramdiag-design.md`): keyboard, video, speaker, serial, printer, disk, mouse, EX/2 clock.
+3. **KEYTEST, then VIDTEST** (`docs/keyboard-video-design.md`, owner's decisions 2026-12-03): KEYTEST in progress.
+4. Later modules (`docs/ramdiag-design.md`): speaker, serial, printer, disk, mouse, EX/2 clock.
 
 ## Open questions
 - EX/2: which chip holds which bits is inferred from the 128EX, not confirmed (no EX/2 schematic).

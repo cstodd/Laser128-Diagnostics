@@ -4,6 +4,9 @@ Newest first. Rule (see `CLAUDE.md`): add an entry at least every couple of hour
 session.
 
 ## 2026-12-03
+- **KEYTEST and VIDTEST designed** (`docs/keyboard-video-design.md`), from the Tech Ref v1 keyboard chapter (90 keys,
+  keypad and F-keys share codes with other keys, `$C010` bit 7 = key held). Owner's decisions: separate disks,
+  VIDTEST advances by itself (any key holds), KEYTEST row by row, KEYTEST first.
 - **RAMDIAG milestone 3 works** (owner, 128EX S/N 1002869, CRC32 71a926d0): "NO ERRORS FOUND" with the 41464-10;
   with a Sharp LH2464-12 in U8 at 3.6 MHz, errors and the diagnosis "RAM TOO SLOW OR TIMING" (whole bytes in main).
   The Sharp-chip investigation is closed as far as software goes; progress and to-do updated for the next session.

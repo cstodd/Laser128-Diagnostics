@@ -3,7 +3,7 @@
 A bootable RAM test for the Laser 128 family that names the failing chip and runs at every CPU speed. Design:
 `docs/ramdiag-design.md`. Chip maps: `docs/machines.md`.
 
-## Status: milestone 3 (CRC32 71a926d0, model-checked only; milestone 2 ran on all four machines)
+## Status: milestone 3 (CRC32 71a926d0): works on the 128EX (owner, 2026-12-03)
 Milestone 3 adds a **diagnosis** to the final results screen (after a stop or at the end), from the counts:
 
 | The counts show | Diagnosis |
@@ -88,6 +88,8 @@ CTRL-RESET: QUIT (RAM IS OVERWRITTEN)
 | 2026-12-01 | M2 `800c42d2` | 128EX S/N 1002869 | ran; status unreadable while main `$0200–$9FFF` was tested, results drawn badly after a stop (both fixed) |
 | 2026-12-01 | M2 `6c794ede` | 128EX S/N 1002869 | all 128K at 1, 2.3 and 3.6 MHz; 4 full passes, no errors; status and results screen fine |
 | 2026-12-01 | M2 `6c794ede` | EX/2 S/N 1001583, New Laser 128 S/N 151202, original S/N 59554 | 3 full passes each, no errors |
+| 2026-12-03 | M3 `71a926d0` | 128EX S/N 1002869, 41464-10 | no errors; `DIAGNOSIS: NO ERRORS FOUND.` |
+| 2026-12-03 | M3 `71a926d0` | 128EX S/N 1002869, one Sharp LH2464-12 in U8, 3.6 MHz | errors; diagnosis `RAM TOO SLOW OR TIMING` (whole bytes in main), as expected |
 | 2026-12-01 | M2 `6c794ede` | **128EX S/N 1002869 with the four old Sharp LH2464-12 refitted** | **acceptance test passed:** errors at 3.6 MHz only, in all four chips (after 1 full pass: U8 290, U9 277, U7 15, U10 16; 0 at 1 and 2.3 MHz); failed bits `$FF` in main and aux; first error main `$A3F1` at 3.6 MHz, wrote `08` read `60`. Matches the 2026-11 finding that all four were marginal at 3.6 MHz. Photo `docs/ref/ramdiag-m2-128ex-1002869-sharp-lh2464-12.webp` |
 
 ## Using it

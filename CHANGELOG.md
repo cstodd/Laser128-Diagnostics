@@ -4,6 +4,9 @@ Newest first. Rule (see `CLAUDE.md`): add an entry at least every couple of hour
 session.
 
 ## 2026-12-03
+- **RAMDIAG milestone 3 works** (owner, 128EX S/N 1002869, CRC32 71a926d0): "NO ERRORS FOUND" with the 41464-10;
+  with a Sharp LH2464-12 in U8 at 3.6 MHz, errors and the diagnosis "RAM TOO SLOW OR TIMING" (whole bytes in main).
+  The Sharp-chip investigation is closed as far as software goes; progress and to-do updated for the next session.
 - **RAMDIAG milestone 3** (CRC32 71a926d0, model-checked only): a diagnosis on the final screen from the counts:
   which tested speeds failed, which chips, and whether a bank shows whole-byte errors (then no chip is named: the
   128EX finding). Eleven model checks, each with its expected diagnosis. The image is now 8,134 of 8,192 bytes.

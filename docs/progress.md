@@ -3,10 +3,11 @@
 Last updated: 2026-12-01
 
 ## Where we are
-**RAMDIAG works and passed its acceptance test (2026-12-01).** It tests all 128K of system RAM (main, aux, both
-language cards, zero page and stack, plus an execution test) at every CPU speed and names the chip. It runs cleanly
-on all four of the owner's machines, and on the 128EX with its old Sharp LH2464-12 refitted it reported errors at
-3.6 MHz only, in all four chips, which is the fault that prompted the project.
+**RAMDIAG milestone 3 works (2026-12-03).** It tests all 128K of system RAM at every CPU speed, names the chip
+when one chip's bits fail, and ends with a diagnosis. On the 128EX it reports "NO ERRORS FOUND" with the 41464-10
+and "RAM TOO SLOW OR TIMING" with a Sharp LH2464-12 in U8. The Sharp-chip investigation (ZPPROBE, ZPHUNT) is
+concluded as far as software can go: a slow main chip makes the 128EX silently drop whole writes to main RAM at
+3.6 MHz (`machines.md`); the next step there would be the scope on the board.
 
 | Part | Status |
 |---|---|
@@ -14,13 +15,13 @@ on all four of the owner's machines, and on the 128EX with its old Sharp LH2464-
 | Machine facts (`docs/machines.md`) | RAM chip maps for all four: original (Tech Ref v1), New 128 and 128EX (Tech Ref v2), EX/2 (inferred from the 128EX); frame counts and speeds measured on all four |
 | C019TEST (`software/c019test/`) | built (CRC32 8f73b24a); works on all four machines (83%; EX/2 76–77%) |
 | ZPPROBE / ZPHUNT (`software/zpprobe/`, `software/zphunt/`) | **investigation concluded (2026-12-03):** on the 128EX a slow chip in U8 makes the machine silently drop whole writes to main RAM at 3.6 MHz after the right sequence; the writes land nowhere checked. None with the 41464-10 |
-| RAMDIAG (`software/ramdiag/`) | **milestone 3 built and model-checked** (CRC32 71a926d0): the diagnosis. Milestone 2 (6c794ede) works on all four machines and passed the acceptance test. Image 8,134 of 8,192 bytes: full |
+| RAMDIAG (`software/ramdiag/`) | **milestone 3 works** (CRC32 71a926d0; owner's runs on the 128EX, 2026-12-03). Milestone 2 works on all four machines and passed the acceptance test. Image 8,134 of 8,192 bytes: full |
 
 ## Next
-1. **Owner:** RAMDIAG milestone 3 (CRC32 71a926d0) on the 128EX: with the 41464-10 ("NO ERRORS FOUND"), and with a
-   Sharp chip in U8 (expected: "ONLY AT 3.6 MHZ", "WHOLE BYTES IN MAIN", "RAM TOO SLOW OR TIMING").
-2. Make room in RAMDIAG before adding anything (the image is nearly 8K); then run the aux test entirely from aux
-   RAM (kernel in the aux language card, ALTZP on).
+1. Make room in RAMDIAG (the image is nearly 8K) before adding anything; then run the aux test entirely from aux
+   RAM (kernel in the aux language card, ALTZP on) and run M3 on the other three machines.
+2. Optional, owner: the scope on WE/CAS of U8/U9 during a ZPHUNT failure (why the 128EX drops writes); ZPPROBE 5's
+   full screens; the Sharp chips through the RetroChipTester (`docs/todo.md`).
 3. Later modules (`docs/ramdiag-design.md`): keyboard, video, speaker, serial, printer, disk, mouse, EX/2 clock.
 
 ## Open questions

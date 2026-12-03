@@ -3,9 +3,10 @@
 Checks only real machines can answer. Tick them off here and put the results in the topic doc
 (`machines.md`), with the machine's serial number.
 
-- [ ] **RAMDIAG milestone 3** (`software/ramdiag/dist/RAMDIAG.po`, CRC32 71a926d0) on the 128EX: with the
+- [x] **RAMDIAG milestone 3** (`software/ramdiag/dist/RAMDIAG.po`, CRC32 71a926d0) on the 128EX: with the
       41464-10 (expect `DIAGNOSIS: NO ERRORS FOUND.`) and with a Sharp chip in U8, 3.6 MHz only (expect `ERRORS ONLY
-      AT 3.6 MHZ`, `WHOLE BYTES IN MAIN:`, `RAM TOO SLOW OR TIMING: TRY -10 RAM.`). Photograph the final screen.
+      AT 3.6 MHZ`, `WHOLE BYTES IN MAIN:`, `RAM TOO SLOW OR TIMING: TRY -10 RAM.`). **Done 2026-12-03: both as
+      expected** (owner).
 - [x] **RAMDIAG milestone 2** (`software/ramdiag/dist/RAMDIAG.po`, CRC32 6c794ede) on each machine, 128EX first.
       - [x] 128EX S/N 1002869 (2026-12-01): 4 full passes, no errors, screens fine.
       - [x] EX/2, New Laser 128, original: 3 full passes each, no errors (2026-12-01).

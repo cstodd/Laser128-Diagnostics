@@ -36,7 +36,7 @@ Checks only real machines can answer. Tick them off here and put the results in 
       - [x] Chip A in U7: clean, 10 passes. Chip A in U8: both aux rows fail. Chip B in U8: both main rows fail.
       - [x] Third run, chip B in U8 after a reboot: U8 63, U9 58, U7 221, U10 204. The aux counts equal chip A's in
             U8, so the aux errors look systematic, not chip-specific.
-      - [x] Error-log build (CRC32 073a83e0), chip B in U8, 3.6 MHz only: all errors from the main zero-page test,
+      - [x] Error-log build (CRC32 eabb303b), chip B in U8, 3.6 MHz only: all errors from the main zero-page test,
             whole bytes reading `$00` from `$0074` up (`machines.md`).
       - [x] Code review of RAMDIAG's zero-page test: nothing found that could stop the writes at `$0074` or clear
             that block; the model runs it cleanly, also with zero-page faults.
@@ -46,7 +46,9 @@ Checks only real machines can answer. Tick them off here and put the results in 
             in 20–30; old contents read back (`machines.md`).
       - [x] ZPPROBE 3 with all four 41464-10: no errors (3 × 50 runs). With the Sharp chip in U8: line 1 failed
             8 of 50, writes lost (W) from a random point to the end of the page (`machines.md`).
-      - [ ] ZPPROBE 4 (being built): where do the lost writes go?
+      - [ ] **ZPHUNT** (ZPPROBE 4, `software/zphunt/dist/ZPHUNT.po`, CRC32 a4360155) with the Sharp chip in U8: it
+            hunts until a failure, then lists where the lost writes went. Photograph the report; HUNT AGAIN for a
+            second one.
       - [ ] (done) **ZPPROBE 2** (CRC32 03f62696: code at `$A000`, RAMDIAG's seeds, language card first, and a check whether
             writing `$0074` changes the speed) with the Sharp chip in U8: photograph the screen.
       - [ ] **ZPPROBE** (`software/zpprobe/dist/ZPPROBE.po`, CRC32 680c34a8) on the 128EX with a Sharp chip in U8

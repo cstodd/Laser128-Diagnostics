@@ -13,7 +13,7 @@ on all four of the owner's machines, and on the 128EX with its old Sharp LH2464-
 | Tools (`software/`, `tools/`) | from Laser128-ROMHacks; `sim65.py` extended (//e banking hooks, more opcodes) and synced back |
 | Machine facts (`docs/machines.md`) | RAM chip maps for all four: original (Tech Ref v1), New 128 and 128EX (Tech Ref v2), EX/2 (inferred from the 128EX); frame counts and speeds measured on all four |
 | C019TEST (`software/c019test/`) | built (CRC32 8f73b24a); works on all four machines (83%; EX/2 76–77%) |
-| ZPPROBE (`software/zpprobe/`) | **v3 found the mechanism** (128EX, Sharp chip in U8): at 3.6 MHz, after a heavy language-card fill, zero page,X writes stop landing from a random point on (8 of 50 runs); none with the 41464-10. Next: where the writes go |
+| ZPPROBE (`software/zpprobe/`) | **v3 found the mechanism** (128EX, Sharp chip in U8): at 3.6 MHz, after a heavy language-card fill, zero page,X writes stop landing from a random point on (8 of 50 runs); none with the 41464-10. Next: where the writes go: **ZPHUNT** (CRC32 a4360155), not yet run |
 | RAMDIAG (`software/ramdiag/`) | **milestone 2** (CRC32 6c794ede): all 128K, all speeds, execution test. **Works on all four machines; acceptance test passed.** Hardware results: `software/ramdiag/README.md` |
 
 ## Next

@@ -24,18 +24,23 @@ def block(src, first, last):
     return '\n'.join(lines[i:j + 1]) + '\n'
 
 
-def source():
+def lib():
+    """RAMDIAG's screen, number, key and frame-timing routines, plus the zero-page names they use."""
     rd = open(os.path.join(SW, 'ramdiag', 'ramdiag.s')).read()
-    lib = (block(rd, 'HOME:', 'PH1:') + block(rd, 'PRINTI:', 'PI3:') + '        PHA\n        LDA PP\n        PHA\n        RTS\n'
+    return ZP + (block(rd, 'HOME:', 'PH1:') + block(rd, 'PRINTI:', 'PI3:') + '        PHA\n        LDA PP\n        PHA\n        RTS\n'
            + block(rd, 'PRDEC:', 'PD5:') + '        CPX #5\n        BNE PD1\n        RTS\n'
            + block(rd, 'GETKEY:', 'GK1:')
            + block(rd, 'FRAME:', 'FTO:') + '        STA NUM\n        STA NUM+1\n        RTS\n'
            + block(rd, 'ROWLO:', 'ROWLO:') + block(rd, '        .byte $50,$D0', '        .byte $50,$D0')
            + block(rd, 'ROWHI:', 'ROWHI:') + '        .byte $04,$04,$05,$05,$06,$06,$07,$07\n'
            + block(rd, 'DLO:', 'DHI:'))
-    zp = ('SCRP = $E0\nPP = $EB\nNUM = $CE\nT0 = $E3\nT2 = $D7\nPADF = $FE\n')
-    src = zp + open(os.path.join(HERE, 'zpprobe.s')).read() + lib
-    return src
+
+ZP = 'SCRP = $E0\nPP = $EB\nNUM = $CE\nT0 = $E3\nT2 = $D7\nPADF = $FE\n'
+
+
+def source():
+    l = lib()
+    return ZP + open(os.path.join(HERE, 'zpprobe.s')).read() + l[len(ZP):]
 
 ORG = 0xA000
 LOADER = '''

@@ -4,6 +4,13 @@ Newest first. Rule (see `CLAUDE.md`): add an entry at least every couple of hour
 session.
 
 ## 2026-12-03
+- **ZPHUNT** (ZPPROBE 4, `software/zphunt/`, CRC32 a4360155, model-checked only): repeats the failing case until it
+  fails, with markers everywhere it can check, then lists changed bytes in main RAM, its own code (against a copy,
+  then restored), both language-card banks and aux zero page/stack. Model checks move the "lost" writes into main
+  RAM, the program area and aux zero page, and ZPHUNT finds each. ZPPROBE's build now exposes its screen library.
+- Corrected a CRC in the docs: RAMDIAG's error-log build is CRC32 **eabb303b** (`073a83e0` was the start of its
+  MD5 checksum, copied by mistake).
+- `sim65.py`: CMP zp,X, LDX abs,Y (synced to Laser128-ROMHacks; builds reproduce unchanged).
 - **ZPPROBE 3 on the 128EX** (owner): with the 41464-10, no errors. With a Sharp chip in U8: at 3.6 MHz, right
   after a heavy language-card fill, zero page,X writes to main RAM **stop landing** from a random point to the end
   of the loop (8 of 50 runs; the bytes keep their old value, both halves, also on a 1 MHz re-read). Not with
@@ -29,7 +36,7 @@ session.
   zero page,X) and control pages `$03`, `$40`, at 1 and 3.6 MHz, with 0, 1 or 10 video frames' wait, to tell a
   zero-page effect from lost contents (refresh) or CPU timing. Model-checked only.
 - 128EX back on its 41464-10 chips (owner). Next owner idea: the Sharp chips through a RetroChipTester Pro.
-- **Error-log run** (owner, 128EX, Sharp chip B in U8, CRC32 073a83e0, 3.6 MHz only): every logged error came from
+- **Error-log run** (owner, 128EX, Sharp chip B in U8, CRC32 eabb303b, 3.6 MHz only): every logged error came from
   the main zero-page test, whole bytes reading `$00` from `$0074` up (U8 133, U9 139, whole-byte 132); main RAM
   above zero page and all of aux were clean at 3.6 MHz. Points at the zero-page test or zero page on the
   accelerated 128EX, not at the chip's own data. Photos in `docs/ref/`. The run also returned to the menu once
@@ -37,7 +44,7 @@ session.
 - Third U8 run (owner, chip B): U8 63, U9 58, U7 221, U10 204, the aux counts identical to chip A's U8 run, so the
   aux errors look systematic, not chip-specific. To see which accesses fail, RAMDIAG now counts **whole-byte errors** (both halves of a
   byte wrong) per bank and keeps an **error log** of the first 20 errors (bank, address, speed, test, written, read),
-  shown with E on the results screen. Nine model checks. Disk CRC32 073a83e0. `sim65.py`: STY/STA zp,X, SBC abs
+  shown with E on the results screen. Nine model checks. Disk CRC32 eabb303b. `sim65.py`: STY/STA zp,X, SBC abs
   (synced to Laser128-ROMHacks).
 - **Single Sharp chip tests on the 128EX** (owner's runs, in progress): chip A in U7 clean for 10 passes; chip A in
   U8 fills both *aux* rows (221, 204); chip B in U8 fills both *main* rows. One chip should fill one row, so either

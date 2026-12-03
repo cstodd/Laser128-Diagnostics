@@ -142,6 +142,21 @@ Hardware notes:
 
   After about 20 failures (owner, same session): **always line 8**, never any other line.
 
+  **ZPPROBE 3** (CRC32 3cdbabb2, 50 runs per line, complement pre-fill, re-read at 1 MHz), 2026-12-03:
+  - all four 41464-10: **no errors** in 3 × 50 runs of every line;
+  - Sharp chip in U8, first 50: line 1 (zero page,X, 3.6 MHz, seed `$5A`, language card filled first) failed
+    **8 of 50**, 640 errors, first failing run `$D4`–`$FF` read `71` **W**; line 6 (seed `$A5`) failed 1 of 50,
+    243 errors, `$0D`–`$FF` read `57` **W**; every other line 0 (absolute,X; no language card; card only read or
+    only switched; 1 and 2.3 MHz; page `$40`). Photo `docs/ref/zpprobe3-128ex-sharp-U8.webp`.
+
+  So: **writes are lost**, not misread. The bytes still hold the pre-fill (`$D4^$5A^$FF = $71`,
+  `$0D^$A5^$FF = $57`), also on the 1 MHz re-read, and both halves of each byte, so whole write cycles to main RAM
+  don't land. It starts at a random point in the loop and lasts to its end (until the speed drops to 1 MHz). It
+  needs all of: the Sharp chip in U8, 3.6 MHz, zero page,X writes, and a heavy language-card fill/check just
+  before. This fits the November symptoms (program text changing, ProDOS rejecting good commands). Why the
+  accelerated memory timing gets into this state is not known; a guess is that the controller slips a cycle.
+  Open: where the lost writes go.
+
   ZPPROBE 2's failing addresses are exactly its own print routines' zero-page variables (`$CE`, `$CF`, `$D7`,
   `$E0`, `$E1`, `$E3`, `$EB`, `$EC`, `$FE`), and the values read are what printing leaves there (`$FE` = 1). Line 7
   had written the same pattern before, so the read-back found the *old* contents: line 8's writes didn't land

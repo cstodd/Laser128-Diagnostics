@@ -4,6 +4,10 @@ Newest first. Rule (see `CLAUDE.md`): add an entry at least every couple of hour
 session.
 
 ## 2026-12-03
+- **ZPPROBE 3 on the 128EX** (owner): with the 41464-10, no errors. With a Sharp chip in U8: at 3.6 MHz, right
+  after a heavy language-card fill, zero page,X writes to main RAM **stop landing** from a random point to the end
+  of the loop (8 of 50 runs; the bytes keep their old value, both halves, also on a 1 MHz re-read). Not with
+  absolute,X, without the card, or at 1 or 2.3 MHz. Recorded in `docs/machines.md`; progress updated.
 - **ZPPROBE 3** (CRC32 3cdbabb2, model-checked only): each line 50 runs; complement pre-fill so every lost write shows;
   the first bad byte re-read at 1 MHz (W: write lost, R: read wrong); one change per line from the failing case
   (addressing, no language card, 1 and 2.3 MHz, other data, language card only read or only switched, page `$40`).

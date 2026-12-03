@@ -134,6 +134,8 @@ Hardware notes:
   | B | U8, error-log build (CRC32 073a83e0), 3.6 MHz only | partial run: 205/210/52/55, then back at the menu (no reboot) |
   | B | U8, same build, stopped after the first errors | U8 133, U9 139, aux 0; whole-byte errors main 132; **all logged errors from the main zero-page test**: `$0074`–`$0077` wrote `2E 2F 2C 2D` (the address pattern) read `00`. Photos `docs/ref/ramdiag-log-128ex-sharpB-U8-*.webp` |
 
+  | B (owner unsure: A and B may have been swapped) | U8, **ZPPROBE** (CRC32 680c34a8), 2026-12-03 | no errors on any line: zero page and the control pages, 1 and 3.6 MHz, with and without a wait |
+
   The counts vary from run to run (the identical 221/204 was a coincidence or a misreading). The error-log run is
   the clearest: with a Sharp chip in U8, the main RAM tests above zero page (address, March, execution) and all the
   aux tests were clean at 3.6 MHz; the errors were whole bytes reading `$00` from `$0074` up, about the 140 bytes

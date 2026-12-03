@@ -40,6 +40,9 @@ Checks only real machines can answer. Tick them off here and put the results in 
             whole bytes reading `$00` from `$0074` up (`machines.md`).
       - [x] Code review of RAMDIAG's zero-page test: nothing found that could stop the writes at `$0074` or clear
             that block; the model runs it cleanly, also with zero-page faults.
+      - [x] ZPPROBE with "chip B" (possibly A: labels uncertain) in U8: no errors at all (2026-12-03).
+      - [ ] ZPPROBE with the other chip in U8; and ZPPROBE right after a few minutes of RAMDIAG at 3.6 MHz
+            (warm), since RAMDIAG's zero-page errors came after minutes of running.
       - [ ] **ZPPROBE** (`software/zpprobe/dist/ZPPROBE.po`, CRC32 680c34a8) on the 128EX with a Sharp chip in U8
             (chip B), and once with all 41464-10 for comparison: photograph the one screen.
       - [ ] If RAMDIAG returns to the menu again: did the STOPPED screen flash first (a stray key)?

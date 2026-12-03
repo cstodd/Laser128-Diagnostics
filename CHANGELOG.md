@@ -3,6 +3,10 @@
 Newest first. Rule (see `CLAUDE.md`): add an entry at least every couple of hours of work, and before ending a
 session.
 
+## 2026-12-03
+- ZPPROBE (CRC32 680c34a8) on the 128EX with a Sharp chip in U8 (B, though A and B may have been swapped): no
+  errors on any line. Next: the other chip, and ZPPROBE straight after a warm-up under RAMDIAG.
+
 ## 2026-12-01
 - Reviewed RAMDIAG's zero-page test after the error-log run: no code path explains whole bytes reading `$00` from
   `$0074` up. Built **ZPPROBE** (`software/zpprobe/`, CRC32 680c34a8): writes and reads back page 0 (absolute,X and

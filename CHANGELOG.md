@@ -4,6 +4,9 @@ Newest first. Rule (see `CLAUDE.md`): add an entry at least every couple of hour
 session.
 
 ## 2026-12-03
+- **ZPPROBE 5** (CRC32 8564772d, model-checked only, owner's request): all of versions 2's and 3's lines in one
+  screen (16 lines: addressing, language card fill/read/switch/none, 1/2.3/3.6 MHz, three seeds, waits, pages
+  `$00`/`$03`/`$40`), each 50 runs with the lost-write check. ZPHUNT still reproduces (a4360155).
 - **ZPHUNT on the 128EX** (owner, Sharp chip in U8): 10 failures, each time the lost writes landed nowhere it checks
   (main RAM, its own code, both language-card banks, aux zero page/stack). Conclusion recorded in
   `docs/machines.md`: a slow main chip makes the 128EX silently drop whole writes to main RAM at 3.6 MHz after the

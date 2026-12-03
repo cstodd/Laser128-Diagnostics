@@ -1,6 +1,7 @@
 # ZPPROBE: is zero page special on the 128EX at 3.6 MHz?
 
-Current version: 3 (below). Versions 1 and 2 are in git history.
+Current version: **5** (all lines, 50 runs each; below). Versions 1–3 are in git history; version 4 is ZPHUNT
+(`../zphunt/`).
 
 One-screen tests for the 128EX, made after RAMDIAG's error-log run (Sharp LH2464-12 in U8): at 3.6 MHz RAMDIAG's
 **main zero-page test** read whole bytes as `$00` from `$0074` up, while every other main and aux test was clean
@@ -63,9 +64,33 @@ errors in all 50, then the first failing run's first and last offset and the val
 | 9 | `$40` | absolute,X | 3.6 | `$5A` | Y | page |
 | 10 | `$40` | absolute,X | 3.6 | `$5A` | – | page, no language card |
 
+## Version 5 (CRC32 8564772d): the current one, everything at once
+Version 3's method (50 runs per line, complement pre-fill, re-read at 1 MHz: W = write lost, R = read wrong) on
+all of versions 2's and 3's lines. WT = frames waited between the write and the read-back; FIRST = first bad
+offset of the first failed run. One keypress takes roughly half a minute (the 10-frame lines are the slow ones).
+
+| Line | Page | Addressing | MHz | Seed | Language card first | Wait |
+|---|---|---|---|---|---|---|
+| 1 | `$00` | zero page,X | 3.6 | `$5A` | Y | 0 |
+| 2 | `$00` | absolute,X | 3.6 | `$5A` | Y | 0 |
+| 3 | `$00` | zero page,X | 3.6 | `$5A` | – | 0 |
+| 4 | `$00` | absolute,X | 3.6 | `$5A` | – | 0 |
+| 5 | `$00` | zero page,X | 1 | `$5A` | Y | 0 |
+| 6 | `$00` | zero page,X | 2.3 | `$5A` | Y | 0 |
+| 7 | `$00` | zero page,X | 3.6 | `$A5` | Y | 0 |
+| 8 | `$00` | zero page,X | 3.6 | `$5B` | Y | 0 |
+| 9 | `$00` | zero page,X | 3.6 | `$5A` | R (read only) | 0 |
+| 10 | `$00` | zero page,X | 3.6 | `$5A` | S (switch only) | 0 |
+| 11 | `$00` | zero page,X | 3.6 | `$5A` | Y | 10 |
+| 12 | `$00` | absolute,X | 3.6 | `$A5` | – | 10 |
+| 13 | `$03` | absolute,X | 3.6 | `$5A` | Y | 0 |
+| 14 | `$40` | absolute,X | 3.6 | `$5A` | Y | 0 |
+| 15 | `$40` | absolute,X | 3.6 | `$5A` | – | 10 |
+| 16 | `$00` | absolute,X | 1 | `$A5` | – | 0 |
+
 ## Building
 `python3 software/zpprobe/build.py` writes `dist/ZPPROBE.po` (reproducible): a loader at `$2000` that copies the
 program to `$A000`. The screen and frame-timing routines are copied at build time from `../ramdiag/ramdiag.s`.
-Model checks (version 3; logic only, RAMDIAG's model Laser, 2 runs per line): clean; a read fault at 3.6 MHz only
-(line 2 fails every run, verdict R); a byte stuck at every speed (verdict W). The model's zero page,X reads bypass
+Model checks (version 5; logic only, RAMDIAG's model Laser, 2 runs per line): clean; a read fault at 3.6 MHz only
+(the absolute,X page-0 lines at 3.6 MHz fail every run, verdict R); a byte stuck at every speed (verdict W). The model's zero page,X reads bypass
 its fault hook, so those lines are checked only when clean.

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build ZPPROBE 3: a one-screen probe of zero page against control pages on the 128EX (see zpprobe.s).
+"""Build ZPPROBE 5: a one-screen probe of zero page against control pages on the 128EX (see zpprobe.s).
 The program runs at $A000 (like RAMDIAG's slot B); the file starts with a loader that copies it there.
 Run from anywhere: python3 software/zpprobe/build.py. Writes dist/ZPPROBE.po (reproducible).
 
@@ -72,7 +72,7 @@ def main():
     code = loader + img
     for need in ('HOME', 'COUT', 'CROUT', 'PRBYTE', 'PRINTI', 'PRDEC', 'GETKEY', 'ROWLO', 'ROWHI', 'DLO'):
         assert need in sym, need
-    print('ZPPROBE 3: %d bytes at $A000-$%04X (file %d bytes)' % (len(img), ORG + len(img) - 1, len(code)))
+    print('ZPPROBE 5: %d bytes at $A000-$%04X (file %d bytes)' % (len(img), ORG + len(img) - 1, len(code)))
 
     def run(fault=None):
         p = bytearray(code)
@@ -89,24 +89,26 @@ def main():
         for line in text.split('\r'):
             assert len(line) <= 39, line
         rows = [l for l in text.split('\r') if re.match(r'[0-9A-F]{2} (ABS|ZP)', l)]
-        assert len(rows) == 10, text
+        assert len(rows) == 16, text
         return m, [r.split() for r in rows], rows
 
     # clean: no failed runs anywhere
     m, rows, raw = run()
-    assert all(f[5] == '0' and f[6] == '0' for f in rows), raw
+    assert all(f[6] == '0' and f[7] == '0' for f in rows), raw
     # page 0 reads $00 from $74 up at 3.6 MHz only: line 2 (absolute,X, the model's fault hook sees those reads)
     # fails every run; the re-read at 1 MHz is right, so R
     def zero_from_74(mm, b, k, a, v):
         return 0 if b == 0 and k == 0 and 0x74 <= a < 0x100 and mm.speed == 3.6 else v
     m, rows, raw = run(zero_from_74)
-    assert rows[1][5:] == ['2', '280', '$74-$FF', '00', 'R'], raw[1]
-    assert all(f[5] == '0' for i, f in enumerate(rows) if i != 1), raw
+    hit = [i for i, f in enumerate(rows) if f[6] != '0']
+    assert hit == [1, 3, 11], raw                      # absolute,X page 0 at 3.6 MHz (lines 2, 4, 12)
+    for i in hit:
+        assert rows[i][6:] == ['2', rows[i][7], '$74', '00', 'R'] and rows[i][7] in ('278', '280'), raw[i]
     # $0080 stuck at $00 at every speed: line 2 fails, and the re-read at 1 MHz is still wrong, so W
     def stuck80(mm, b, k, a, v):
         return 0 if b == 0 and k == 0 and a == 0x80 else v
     m, rows, raw = run(stuck80)
-    assert rows[1][5:] == ['2', '2', '$80-$80', '00', 'W'], raw[1]
+    assert rows[1][6:] == ['2', '2', '$80', '00', 'W'] and rows[15][6:] == ['2', '2', '$80', '00', 'W'], raw
     print('  model checks passed: clean; a 3.6-MHz-only read fault -> R; a stuck byte -> W')
     print('  (the model\'s zero page,X reads bypass its fault hook, so those lines are checked only when clean)')
     print('\n'.join('  | ' + r for r in raw))

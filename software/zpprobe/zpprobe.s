@@ -1,4 +1,6 @@
-; ZPPROBE 3: for the 128EX. ZPPROBE 2 (owner, Sharp chip in U8) failed about 1 run in 20-30, always on one
+; ZPPROBE 5: all of ZPPROBE 2's and 3's lines in one screen, 50 runs each (ZPPROBE 4 is ZPHUNT). WT = frames
+; waited between the write and the read-back (as in ZPPROBE 2). FIRST = first bad offset of the first failed run.
+; History: ZPPROBE 2 (owner, Sharp chip in U8) failed about 1 run in 20-30, always on one
 ; line: page 0 written with zero page,X at 3.6 MHz right after exercising the language card; the read-back found
 ; the page's old contents. This version runs each line NRUNS (50) times, pre-fills the page with the complement of
 ; the pattern (at 1 MHz) so every write that doesn't land shows, and re-reads the first bad byte at 1 MHz:
@@ -25,15 +27,15 @@ START:  SEI
         STA $03F4
 AGAIN:  JSR HOME
         JSR PRINTI
-        .aschi "ZPPROBE 3 (128EX): EACH LINE 50 RUNS"
+        .aschi "ZPPROBE 5 (128EX): EACH LINE 50 RUNS"
         .byte $8D
         .aschi "FL: RUNS THAT FAILED. LC: LANGUAGE CARD"
         .byte $8D
-        .aschi "FIRST: Y FILL, R READ, S SWITCH ONLY"
+        .aschi "1ST: Y FILL R READ S SWITCH. WT: WAIT"
         .byte $8D
         .aschi "W: WRITE LOST  R: READ WRONG (RE-READ)"
         .byte $8D,$8D
-        .aschi "PG MODE MHZ SD LC FL  ERRS FRST-LAST RD"
+        .aschi "PG MODE MHZ SD LC WT FL  ERRS FRST RD"
         .byte $8D,0
         STZ TI
 NEXTT:  LDA TI
@@ -102,6 +104,8 @@ PROBE:  LDX TI
         STA SEED
         LDA TLC,X
         STA LCF
+        LDA TDELAY,X
+        STA DLY
         STZ CNT
         STZ CNT+1
         STZ FOUND
@@ -161,13 +165,27 @@ PW1:    TXA
 W1:     STA $0100,X
         INX
         BNE PW1
-        BRA PREAD
+        BRA PDLY
 PZW:    LDX #0             ; write, zero page,X (page 0 only)
 PZ1:    TXA
         EOR SEED
         STA $00,X
         INX
         BNE PZ1
+PDLY:   LDY DLY            ; wait DLY frames on the VBL flag (registers and I/O only)
+        BEQ PREAD
+DL1:    LDX #0
+DL2:    BIT $C019
+        BMI DL3
+        INX
+        BNE DL2
+DL3:    LDX #0
+DL4:    BIT $C019
+        BPL DL5
+        INX
+        BNE DL4
+DL5:    DEY
+        BNE DL1
 PREAD:  LDX #0
 PR1:    TXA
         EOR PG
@@ -245,6 +263,20 @@ PL4:    JSR PRINTI
         LDX LCF
         LDA LCCH,X
         JSR COUT
+        LDA DLY
+        STA NUM
+        STZ NUM+1
+        JSR PRINTI
+        .aschi " "
+        .byte 0
+        LDA DLY
+        CMP #10
+        BCS PL3B
+        JSR PRINTI
+        .aschi " "
+        .byte 0
+PL3B:   STZ PADF
+        JSR PRDEC
         LDA FAILS
         STA NUM
         STZ NUM+1
@@ -277,11 +309,6 @@ PL4A:   STZ PADF
         LDA GFIRST
         JSR PRBYTE
         JSR PRINTI
-        .aschi "-$"
-        .byte 0
-        LDA GLAST
-        JSR PRBYTE
-        JSR PRINTI
         .aschi " "
         .byte 0
         LDA GREAD
@@ -293,13 +320,15 @@ PL4A:   STZ PADF
         JSR COUT
 PL5:    JMP CROUT
 
-; the lines: page, mode (0 absolute,X, 1 zero page,X), speed ($C074), seed, language card first (0 - 1 Y 2 R 3 S)
-NTEST = 10
-TPAGE:  .byte $00,$00,$00,$00,$00,$00,$00,$00,$40,$40
-TMODE:  .byte 1,0,1,1,1,1,1,1,0,0
-TSPEED: .byte $C0,$C0,$C0,$00,$80,$C0,$C0,$C0,$C0,$C0
-TSEED:  .byte $5A,$5A,$5A,$5A,$5A,$A5,$5A,$5A,$5A,$5A
-TLC:    .byte 1,1,0,1,1,1,2,3,1,0
+; the lines: page, mode (0 absolute,X, 1 zero page,X), speed ($C074), seed, language card first
+; (0 - 1 Y 2 R 3 S), wait before the read-back (frames)
+NTEST = 16
+TPAGE:  .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$03,$40,$40,$00
+TMODE:  .byte 1,0,1,0,1,1,1,1,1,1,1,0,0,0,0,0
+TSPEED: .byte $C0,$C0,$C0,$C0,$00,$80,$C0,$C0,$C0,$C0,$C0,$C0,$C0,$C0,$C0,$00
+TSEED:  .byte $5A,$5A,$5A,$5A,$5A,$5A,$A5,$5B,$5A,$5A,$5A,$A5,$5A,$5A,$5A,$A5
+TLC:    .byte 1,1,0,0,1,1,1,1,2,3,1,0,1,1,0,0
+TDELAY: .byte 0,0,0,0,0,0,0,0,0,0,10,10,0,0,10,0
 LCCH:   .aschi "-YRS"
 
 NRUNS:  .byte 50
@@ -308,6 +337,7 @@ PG:     .byte 0
 MODE:   .byte 0
 SEED:   .byte 0
 LCF:    .byte 0
+DLY:    .byte 0
 RUNS:   .byte 0
 FAILS:  .byte 0
 TOTAL:  .byte 0,0

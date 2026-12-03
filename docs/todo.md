@@ -48,6 +48,8 @@ Checks only real machines can answer. Tick them off here and put the results in 
             8 of 50, writes lost (W) from a random point to the end of the page (`machines.md`).
       - [x] ZPHUNT with the Sharp chip in U8: 10 failures, the writes went nowhere it looks (`machines.md`).
       - [ ] *(optional, scope)* WE and CAS on U8/U9 while ZPHUNT is failing, against the 41464-10.
+      - [ ] *(optional)* **ZPPROBE 5** (CRC32 8564772d, all 16 lines × 50 runs) with the Sharp chip in U8 and with
+            the 41464-10, for the full picture in one screen each.
       - [ ] (done) **ZPPROBE 2** (CRC32 03f62696: code at `$A000`, RAMDIAG's seeds, language card first, and a check whether
             writing `$0074` changes the speed) with the Sharp chip in U8: photograph the screen.
       - [ ] **ZPPROBE** (`software/zpprobe/dist/ZPPROBE.po`, CRC32 680c34a8) on the 128EX with a Sharp chip in U8

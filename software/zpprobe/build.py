@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build ZPPROBE 2: a one-screen probe of zero page against control pages on the 128EX (see zpprobe.s).
+"""Build ZPPROBE 3: a one-screen probe of zero page against control pages on the 128EX (see zpprobe.s).
 The program runs at $A000 (like RAMDIAG's slot B); the file starts with a loader that copies it there.
 Run from anywhere: python3 software/zpprobe/build.py. Writes dist/ZPPROBE.po (reproducible).
 
@@ -67,14 +67,16 @@ def main():
     code = loader + img
     for need in ('HOME', 'COUT', 'CROUT', 'PRBYTE', 'PRINTI', 'PRDEC', 'GETKEY', 'ROWLO', 'ROWHI', 'DLO'):
         assert need in sym, need
-    print('ZPPROBE 2: %d bytes at $A000-$%04X (file %d bytes)' % (len(img), ORG + len(img) - 1, len(code)))
+    print('ZPPROBE 3: %d bytes at $A000-$%04X (file %d bytes)' % (len(img), ORG + len(img) - 1, len(code)))
 
     def run(fault=None):
-        m = rb.Laser(code, banner=None, accel=True, fault=fault)
+        p = bytearray(code)
+        p[len(loader) + sym['NRUNS'] - ORG] = 2            # 2 runs per line in the model (50 on the machine)
+        m = rb.Laser(bytes(p), banner=None, accel=True, fault=fault)
         m.putc = {sym['COUT']}
         m.stops[sym['WAITK']] = bytes(img[sym['WAITK'] - ORG:sym['WAITK'] - ORG + 3])
         try:
-            m.run(limit=20_000_000, start=0x2000)
+            m.run(limit=40_000_000, start=0x2000)
             raise AssertionError('did not finish')
         except rb.Done:
             pass
@@ -82,28 +84,27 @@ def main():
         for line in text.split('\r'):
             assert len(line) <= 39, line
         rows = [l for l in text.split('\r') if re.match(r'[0-9A-F]{2} (ABS|ZP)', l)]
-        assert len(rows) == 11, text
-        frames = [int(x) for x in re.findall(r'\d+', text.split('$0074=2E AND $0074=FF:')[1].split('\r')[0])]
-        return m, rows, frames
+        assert len(rows) == 10, text
+        return m, [r.split() for r in rows], rows
 
-    # clean machine: no errors anywhere; 1 MHz for the first probe only
-    m, rows, frames = run()
-    assert all(r.split()[6] == '0' for r in rows), rows
-    assert len(frames) == 3 and all(abs(f - 17024 / 12 * 3.6) <= 3 for f in frames), frames
-    # page 0 reads $00 from $0074 up at 3.6 MHz: the 3.6 MHz page-0 rows show it, the others don't
+    # clean: no failed runs anywhere
+    m, rows, raw = run()
+    assert all(f[5] == '0' and f[6] == '0' for f in rows), raw
+    # page 0 reads $00 from $74 up at 3.6 MHz only: line 2 (absolute,X, the model's fault hook sees those reads)
+    # fails every run; the re-read at 1 MHz is right, so R
     def zero_from_74(mm, b, k, a, v):
         return 0 if b == 0 and k == 0 and 0x74 <= a < 0x100 and mm.speed == 3.6 else v
-    m, rows, frames = run(zero_from_74)
-    for i, r in enumerate(rows):
-        f = r.split()
-        if i in (1, 2, 3, 4, 5):
-            assert f[6] in ('139', '140') and f[7:9] == ['$74-$FF', '00'], r   # 139: offset seed is meant to hold $00
-        else:
-            assert f[6] == '0', r
-    print('  model checks passed: clean (frame counts at 3.6 MHz unchanged by writes to $0074 in the model);')
-    print('  page 0 reading $00 from $74 up at 3.6 MHz shows in the absolute,X page-0 lines at 3.6 MHz only')
-    print('  (zero page,X reads bypass the model\'s fault hook, so that line is checked only when clean)')
-    print('\n'.join('  | ' + r for r in rows))
+    m, rows, raw = run(zero_from_74)
+    assert rows[1][5:] == ['2', '280', '$74-$FF', '00', 'R'], raw[1]
+    assert all(f[5] == '0' for i, f in enumerate(rows) if i != 1), raw
+    # $0080 stuck at $00 at every speed: line 2 fails, and the re-read at 1 MHz is still wrong, so W
+    def stuck80(mm, b, k, a, v):
+        return 0 if b == 0 and k == 0 and a == 0x80 else v
+    m, rows, raw = run(stuck80)
+    assert rows[1][5:] == ['2', '2', '$80-$80', '00', 'W'], raw[1]
+    print('  model checks passed: clean; a 3.6-MHz-only read fault -> R; a stuck byte -> W')
+    print('  (the model\'s zero page,X reads bypass its fault hook, so those lines are checked only when clean)')
+    print('\n'.join('  | ' + r for r in raw))
     d = os.path.join(HERE, 'dist'); os.makedirs(d, exist_ok=True)
     disk = prodisk.boot_image('ZPPROBE', [], sys_first=[('ZPPROBE.SYSTEM', 0xFF, 0x2000, code)])
     open(os.path.join(d, 'ZPPROBE.po'), 'wb').write(disk)

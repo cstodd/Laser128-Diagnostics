@@ -1,5 +1,7 @@
 # ZPPROBE: is zero page special on the 128EX at 3.6 MHz?
 
+Current version: 3 (below). Versions 1 and 2 are in git history.
+
 One-screen tests for the 128EX, made after RAMDIAG's error-log run (Sharp LH2464-12 in U8): at 3.6 MHz RAMDIAG's
 **main zero-page test** read whole bytes as `$00` from `$0074` up, while every other main and aux test was clean
 (`docs/machines.md`, 128EX notes).
@@ -36,8 +38,34 @@ Reading the lines: errors only from `$A000` (not in version 1) point at the code
 or `$5B` at the data; only with the language card first at what RAMDIAG does just before; only after a wait at
 lost contents.
 
+## Version 2 on hardware
+Owner, 2026-12-03, Sharp chip in U8: **line 8 failed about 1 run in 20–30, about 20 times, and no other line
+ever did** (zero page,X, 3.6 MHz, seed `$5A`, language card exercised first). The bytes read back were the page's
+old contents (ZPPROBE's own print variables). The speed check gave 4678 / 4677 / 4677: writing `$0074` doesn't
+reach `$C074`. Details in `docs/machines.md`.
+
+## Version 3 (CRC32 3cdbabb2): the current one
+Each line runs **50 times** by itself; the page is first filled with the complement of the pattern (at 1 MHz), so
+every write that doesn't land shows as an error; and the first bad byte is re-read at 1 MHz: **W** = still wrong
+(the write didn't land), **R** = right on re-read (the read was wrong). Columns: FL = failed runs out of 50, ERRS =
+errors in all 50, then the first failing run's first and last offset and the value read.
+
+| Line | Page | Addressing | MHz | Seed | Language card first | Changes from line 1 |
+|---|---|---|---|---|---|---|
+| 1 | `$00` | zero page,X | 3.6 | `$5A` | Y: fill and check | (the failing case) |
+| 2 | `$00` | absolute,X | 3.6 | `$5A` | Y | addressing |
+| 3 | `$00` | zero page,X | 3.6 | `$5A` | – | no language card |
+| 4 | `$00` | zero page,X | 1 | `$5A` | Y | speed |
+| 5 | `$00` | zero page,X | 2.3 | `$5A` | Y | speed |
+| 6 | `$00` | zero page,X | 3.6 | `$A5` | Y | data |
+| 7 | `$00` | zero page,X | 3.6 | `$5A` | R: read only | language card read, not written |
+| 8 | `$00` | zero page,X | 3.6 | `$5A` | S: switch only | language card switched, not used |
+| 9 | `$40` | absolute,X | 3.6 | `$5A` | Y | page |
+| 10 | `$40` | absolute,X | 3.6 | `$5A` | – | page, no language card |
+
 ## Building
 `python3 software/zpprobe/build.py` writes `dist/ZPPROBE.po` (reproducible): a loader at `$2000` that copies the
 program to `$A000`. The screen and frame-timing routines are copied at build time from `../ramdiag/ramdiag.s`.
-Model checks (logic only, RAMDIAG's model Laser): clean, with the speed-check counts unchanged; and page 0 reading
-`$00` from `$74` up at 3.6 MHz, which shows in lines 2–6 only (the model's zero page,X reads bypass its fault hook).
+Model checks (version 3; logic only, RAMDIAG's model Laser, 2 runs per line): clean; a read fault at 3.6 MHz only
+(line 2 fails every run, verdict R); a byte stuck at every speed (verdict W). The model's zero page,X reads bypass
+its fault hook, so those lines are checked only when clean.

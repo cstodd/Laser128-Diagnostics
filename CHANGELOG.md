@@ -4,6 +4,9 @@ Newest first. Rule (see `CLAUDE.md`): add an entry at least every couple of hour
 session.
 
 ## 2026-12-03
+- **ZPPROBE 3** (CRC32 3cdbabb2, model-checked only): each line 50 runs; complement pre-fill so every lost write shows;
+  the first bad byte re-read at 1 MHz (W: write lost, R: read wrong); one change per line from the failing case
+  (addressing, no language card, 1 and 2.3 MHz, other data, language card only read or only switched, page `$40`).
 - **Reproduced outside RAMDIAG** (owner, ZPPROBE 2 CRC32 03f62696, 128EX, Sharp chip in U8): page 0 written with
   zero page,X right after exercising the language card, at 3.6 MHz, fails about 1 run in 20–30; the bytes read back
   are the page's *old* contents (ZPPROBE's own print variables), so writes didn't land or reads were stale. Writing

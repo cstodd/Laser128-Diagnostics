@@ -44,8 +44,9 @@ Checks only real machines can answer. Tick them off here and put the results in 
       - [x] ZPPROBE 1 straight after RAMDIAG had been failing (warm): still no errors (2026-12-03).
       - [x] ZPPROBE 2, Sharp chip in U8: line 8 (zero page,X after the language card, 3.6 MHz) fails about 1 run
             in 20–30; old contents read back (`machines.md`).
-      - [ ] **Baseline:** ZPPROBE 2 with all four 41464-10, 50–100 runs: does line 8 ever fail?
-      - [ ] ZPPROBE 3 (being built): repeats each line 50 times, pre-fills with the complement, re-checks at 1 MHz.
+      - [ ] **ZPPROBE 3** (CRC32 3cdbabb2) with the Sharp chip in U8: photograph the screen (one keypress = 50 runs
+            per line); a second keypress for a second sample.
+      - [ ] **Baseline:** ZPPROBE 3 with all four 41464-10: does line 1 ever fail?
       - [ ] (done) **ZPPROBE 2** (CRC32 03f62696: code at `$A000`, RAMDIAG's seeds, language card first, and a check whether
             writing `$0074` changes the speed) with the Sharp chip in U8: photograph the screen.
       - [ ] **ZPPROBE** (`software/zpprobe/dist/ZPPROBE.po`, CRC32 680c34a8) on the 128EX with a Sharp chip in U8

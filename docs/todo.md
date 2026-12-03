@@ -3,6 +3,9 @@
 Checks only real machines can answer. Tick them off here and put the results in the topic doc
 (`machines.md`), with the machine's serial number.
 
+- [ ] **KEYTEST** (`software/keytest/dist/KEYTEST.po`, CRC32 bb8ee782): the guided test on each machine (start with the
+      one whose keyboard is unreliable); photograph the summary. Also check: does the map match the real keyboard
+      (128EX and EX/2 especially)? Do the Apple keys register? A few minutes of free mode on any bad key.
 - [x] **RAMDIAG milestone 3** (`software/ramdiag/dist/RAMDIAG.po`, CRC32 71a926d0) on the 128EX: with the
       41464-10 (expect `DIAGNOSIS: NO ERRORS FOUND.`) and with a Sharp chip in U8, 3.6 MHz only (expect `ERRORS ONLY
       AT 3.6 MHZ`, `WHOLE BYTES IN MAIN:`, `RAM TOO SLOW OR TIMING: TRY -10 RAM.`). **Done 2026-12-03: both as

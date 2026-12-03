@@ -15,6 +15,7 @@ concluded as far as software can go: a slow main chip makes the 128EX silently d
 | Machine facts (`docs/machines.md`) | RAM chip maps for all four: original (Tech Ref v1), New 128 and 128EX (Tech Ref v2), EX/2 (inferred from the 128EX); frame counts and speeds measured on all four |
 | C019TEST (`software/c019test/`) | built (CRC32 8f73b24a); works on all four machines (83%; EX/2 76–77%) |
 | ZPPROBE / ZPHUNT (`software/zpprobe/`, `software/zphunt/`) | **investigation concluded (2026-12-03):** on the 128EX a slow chip in U8 makes the machine silently drop whole writes to main RAM at 3.6 MHz after the right sequence; the writes land nowhere checked. None with the 41464-10 |
+| KEYTEST (`software/keytest/`) | built and model-checked (CRC32 bb8ee782): guided key-by-key test (OK/DOUBLE/WRONG/NONE/STUCK) and free mode. Not yet run |
 | RAMDIAG (`software/ramdiag/`) | **milestone 3 works** (CRC32 71a926d0; owner's runs on the 128EX, 2026-12-03). Milestone 2 works on all four machines and passed the acceptance test. Image 8,134 of 8,192 bytes: full |
 
 ## Next
@@ -22,7 +23,8 @@ concluded as far as software can go: a slow main chip makes the 128EX silently d
    RAM (kernel in the aux language card, ALTZP on) and run M3 on the other three machines.
 2. Optional, owner: the scope on WE/CAS of U8/U9 during a ZPHUNT failure (why the 128EX drops writes); ZPPROBE 5's
    full screens; the Sharp chips through the RetroChipTester (`docs/todo.md`).
-3. **KEYTEST, then VIDTEST** (`docs/keyboard-video-design.md`, owner's decisions 2026-12-03): KEYTEST in progress.
+3. **KEYTEST, then VIDTEST** (`docs/keyboard-video-design.md`, owner's decisions 2026-12-03): KEYTEST built
+   (CRC32 bb8ee782), waiting for the owner's runs; VIDTEST next.
 4. Later modules (`docs/ramdiag-design.md`): speaker, serial, printer, disk, mouse, EX/2 clock.
 
 ## Open questions

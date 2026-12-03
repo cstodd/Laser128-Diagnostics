@@ -4,6 +4,10 @@ Newest first. Rule (see `CLAUDE.md`): add an entry at least every couple of hour
 session.
 
 ## 2026-12-03
+- **KEYTEST** (`software/keytest/`, CRC32 bb8ee782, model-checked only): a map of the keyboard; each of 90 keys (91
+  steps, with SHIFT/CONTROL/CAPS LOCK combinations and the Apple keys) flashes in turn and is judged OK, DOUBLE
+  (bounce), WRONG, NONE (skipped after 10 s) or STUCK, timed in video frames; a summary of problem keys; a free
+  mode showing every code and its key names. Layout from Tech Ref v1 Fig 6.2 a, to be checked on the machines.
 - **KEYTEST and VIDTEST designed** (`docs/keyboard-video-design.md`), from the Tech Ref v1 keyboard chapter (90 keys,
   keypad and F-keys share codes with other keys, `$C010` bit 7 = key held). Owner's decisions: separate disks,
   VIDTEST advances by itself (any key holds), KEYTEST row by row, KEYTEST first.

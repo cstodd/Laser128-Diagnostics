@@ -4,6 +4,10 @@ Newest first. Rule (see `CLAUDE.md`): add an entry at least every couple of hour
 session.
 
 ## 2026-12-03
+- **Reproduced outside RAMDIAG** (owner, ZPPROBE 2 CRC32 03f62696, 128EX, Sharp chip in U8): page 0 written with
+  zero page,X right after exercising the language card, at 3.6 MHz, fails about 1 run in 20–30; the bytes read back
+  are the page's *old* contents (ZPPROBE's own print variables), so writes didn't land or reads were stale. Writing
+  `$0074` does not change the speed (frame counts 4678/4677/4677). Photo in `docs/ref/`.
 - ZPPROBE 1 also clean straight after RAMDIAG had been failing, so heat alone isn't the trigger. **ZPPROBE 2**
   (CRC32 03f62696) copies RAMDIAG's conditions: code at `$A000`, RAMDIAG's seeds, the language card exercised first,
   and a frame-count check of whether writing `$0074` reaches the speed register `$C074` (the errors began exactly

@@ -138,6 +138,14 @@ Hardware notes:
 
   | (as above) | U8, ZPPROBE 1 straight after RAMDIAG had been failing | still no errors: not simply heat |
 
+  | (as above) | U8, **ZPPROBE 2** (CRC32 03f62696), 2026-12-03 | **line 8 fails about 1 run in 20–30** (after 20, 15, 31, 28, 17 runs): page 0, zero page,X, 3.6 MHz, seed `$5A`, language card exercised first. 9 errors `$CE`–`$FE` read `00`, or 1 error at `$FE` read `01`. All other lines clean; frame counts at 3.6 MHz 4678 / 4677 / 4677 (so writing `$0074` does **not** reach `$C074`). Photo `docs/ref/zpprobe2-128ex-sharp-U8.webp` |
+
+  ZPPROBE 2's failing addresses are exactly its own print routines' zero-page variables (`$CE`, `$CF`, `$D7`,
+  `$E0`, `$E1`, `$E3`, `$EB`, `$EC`, `$FE`), and the values read are what printing leaves there (`$FE` = 1). Line 7
+  had written the same pattern before, so the read-back found the *old* contents: line 8's writes didn't land
+  (from some point in the loop on) or its reads returned stale data. Whole bytes, not bits. RAMDIAG's "from `$0074`
+  up" fits the same picture.
+
   The counts vary from run to run (the identical 221/204 was a coincidence or a misreading). The error-log run is
   the clearest: with a Sharp chip in U8, the main RAM tests above zero page (address, March, execution) and all the
   aux tests were clean at 3.6 MHz; the errors were whole bytes reading `$00` from `$0074` up, about the 140 bytes

@@ -13,7 +13,8 @@ Read these in order instead of re-deriving anything:
 4. `docs/building.md`: tools, how to build and check.
 5. `docs/todo.md`: checks waiting on the owner's hardware.
 Then the topic doc for the task: `docs/machines.md` (models, detection, RAM chip maps, with sources),
-`docs/ramdiag-design.md` (the RAM test).
+`docs/ramdiag-design.md` (the RAM test), `docs/keyboard-video-design.md` (KEYTEST and VIDTEST). Each program's
+own `software/<name>/README.md` has its details, model checks and hardware results.
 
 ## The owner's machines
 | Machine | Serial | ROM | Notes |

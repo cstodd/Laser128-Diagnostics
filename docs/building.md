@@ -30,6 +30,21 @@ Plain Python 3, no other dependencies. Run commands from the repository root.
 Each program has `software/<name>/build.py`, which assembles it, runs its model checks (stopping on
 the first failure) and writes `dist/` (binary, `.po` disk). Builds must reproduce `dist/` byte for byte.
 
+**Shared code:** ZPPROBE, ZPHUNT and KEYTEST copy RAMDIAG's screen routines (`HOME`, `COUT`, `PRINTI`, `PRDEC`,
+`GETKEY`, `FRAME`, `PRNTH`, the row tables) out of `software/ramdiag/ramdiag.s` at build time, through
+`software/zpprobe/build.py` (`lib()`, `block()`); ZPHUNT and KEYTEST also use RAMDIAG's model Laser
+(`software/ramdiag/build.py`). After changing those routines, rebuild everything and check which CRCs changed:
+
+```
+for b in c019test ramdiag zpprobe zphunt keytest; do python3 software/$b/build.py | tail -1; done
+```
+
+Current CRC32s: C019TEST 8f73b24a, RAMDIAG 71a926d0, ZPPROBE (version 5) 8564772d, ZPHUNT a4360155, KEYTEST
+bb8ee782. RAMDIAG's build takes about 45 s (its model checks), the others a few seconds.
+
+`software/sim65.py` is shared with `cstodd/Laser128-ROMHacks`: copy it there after changing it, and check that
+repo's builds still reproduce (`for b in software/*/build.py; do python3 $b; done`, then `git status`).
+
 ## Hardware testing
 Copy the `.po` to the FloppyEmu (or a CFFA), boot it on the Laser, and report results with the machine's serial
 number and the image's CRC32 (`python3 -c "import zlib,sys;print('%08x'%zlib.crc32(open(sys.argv[1],'rb').read()))" FILE`).

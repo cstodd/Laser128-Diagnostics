@@ -4,6 +4,10 @@ Newest first. Rule (see `CLAUDE.md`): add an entry at least every couple of hour
 session.
 
 ## 2026-12-03
+- **Session end:** docs brought up to date for a fresh session: README (program table), CLAUDE.md (start-here
+  adds `keyboard-video-design.md` and the program READMEs), `docs/progress.md` (where we are, next steps in order:
+  owner's KEYTEST runs, build VIDTEST, then RAMDIAG room/aux test), `docs/building.md` (shared code, current CRCs,
+  rebuild-all command). Nothing waiting uncommitted.
 - **KEYTEST** (`software/keytest/`, CRC32 bb8ee782, model-checked only): a map of the keyboard; each of 90 keys (91
   steps, with SHIFT/CONTROL/CAPS LOCK combinations and the Apple keys) flashes in turn and is judged OK, DOUBLE
   (bounce), WRONG, NONE (skipped after 10 s) or STUCK, timed in video frames; a summary of problem keys; a free

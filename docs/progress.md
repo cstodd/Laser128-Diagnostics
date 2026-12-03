@@ -3,11 +3,13 @@
 Last updated: 2026-12-03
 
 ## Where we are
-**RAMDIAG milestone 3 works (2026-12-03).** It tests all 128K of system RAM at every CPU speed, names the chip
-when one chip's bits fail, and ends with a diagnosis. On the 128EX it reports "NO ERRORS FOUND" with the 41464-10
-and "RAM TOO SLOW OR TIMING" with a Sharp LH2464-12 in U8. The Sharp-chip investigation (ZPPROBE, ZPHUNT) is
-concluded as far as software can go: a slow main chip makes the 128EX silently drop whole writes to main RAM at
-3.6 MHz (`machines.md`); the next step there would be the scope on the board.
+**RAMDIAG milestone 3 works (2026-12-03)**: all 128K of system RAM at every CPU speed, the failing chip named when
+one chip's bits fail, and a diagnosis. On the 128EX: "NO ERRORS FOUND" with the 41464-10, "RAM TOO SLOW OR TIMING"
+with a Sharp LH2464-12 in U8. The Sharp-chip investigation (ZPPROBE, ZPHUNT) is concluded as far as software can
+go: a slow main chip makes the 128EX silently drop whole writes to main RAM at 3.6 MHz (`machines.md`).
+
+**Now: KEYTEST and VIDTEST** (`docs/keyboard-video-design.md`). KEYTEST is built and model-checked, waiting for the
+owner's runs; VIDTEST is designed (owner's decisions recorded) and is the next thing to build.
 
 | Part | Status |
 |---|---|
@@ -19,13 +21,18 @@ concluded as far as software can go: a slow main chip makes the 128EX silently d
 | RAMDIAG (`software/ramdiag/`) | **milestone 3 works** (CRC32 71a926d0; owner's runs on the 128EX, 2026-12-03). Milestone 2 works on all four machines and passed the acceptance test. Image 8,134 of 8,192 bytes: full |
 
 ## Next
-1. *(after KEYTEST/VIDTEST)* Make room in RAMDIAG (the image is nearly 8K) before adding anything; then run the aux test entirely from aux
-   RAM (kernel in the aux language card, ALTZP on) and run M3 on the other three machines.
-2. Optional, owner: the scope on WE/CAS of U8/U9 during a ZPHUNT failure (why the 128EX drops writes); ZPPROBE 5's
-   full screens; the Sharp chips through the RetroChipTester (`docs/todo.md`).
-3. **KEYTEST, then VIDTEST** (`docs/keyboard-video-design.md`, owner's decisions 2026-12-03): KEYTEST built
-   (CRC32 bb8ee782), waiting for the owner's runs; VIDTEST next.
-4. Later modules (`docs/ramdiag-design.md`): speaker, serial, printer, disk, mouse, EX/2 clock.
+1. **Owner:** KEYTEST (CRC32 bb8ee782) on the machines, starting with the unreliable keyboard (`docs/todo.md`):
+   the summary, whether the map matches each keyboard (128EX and EX/2 not confirmed), whether the Apple keys
+   register. Fix the layout table in `software/keytest/build.py` if needed.
+2. **Build VIDTEST** (`docs/keyboard-video-design.md`): automatic sequence, any key holds a screen; text 40/80,
+   MouseText, lo-res, hi-res, double hi-res, mixed/page 2, and a display-memory sweep (the only test of the 128EX's
+   shadow video RAM U35/U36). Write the screen directly, no ROM; reuse RAMDIAG's screen routines as KEYTEST does.
+3. RAMDIAG: make room (8,134 of 8,192 bytes) before adding anything; then the aux test entirely from aux RAM
+   (kernel in the aux language card, ALTZP on); run M3 on the other three machines. Later: one diagnostics disk
+   with a menu (RAMDIAG, KEYTEST, VIDTEST).
+4. Optional, owner: the scope on WE/CAS of U8/U9 during a ZPHUNT failure; ZPPROBE 5's full screens; the Sharp
+   chips through the RetroChipTester (`docs/todo.md`).
+5. Later modules (`docs/ramdiag-design.md`): speaker, serial, printer, disk, mouse, EX/2 clock.
 
 ## Open questions
 - EX/2: which chip holds which bits is inferred from the 128EX, not confirmed (no EX/2 schematic).
@@ -34,10 +41,16 @@ concluded as far as software can go: a slow main chip makes the 128EX silently d
   on WE/CAS of U8/U9 during a ZPHUNT failure could show it. For RAMDIAG it is settled: on the 128EX a slow main chip
   shows as whole-byte errors in whichever region runs, so the diagnosis must say "whole-byte errors at 3.6 MHz:
   main RAM too slow or timing" rather than name a chip.
+- KEYTEST: do the 128EX/EX/2 keyboards match the Tech Ref v1 layout? Do the Apple keys read at `$C061`/`$C062`?
+  Can SHIFT or CAPS LOCK be read on their own? (Not known; KEYTEST tests them only in combination.)
 - The speed ratios in the frame-timing loop (×2.29, ×3.30, not 2.3 and 3.6): the guess is that I/O reads stay at
   1 MHz timing (`machines.md`). Not measured.
 
 ## Decisions
+- KEYTEST/VIDTEST (owner, 2026-12-03): separate disks first (a menu disk later); VIDTEST advances by itself, any key
+  holds a screen; KEYTEST goes row by row over the whole keyboard; KEYTEST first.
+- Programs that run alongside RAMDIAG's ideas (ZPPROBE, ZPHUNT, KEYTEST) reuse its screen routines, copied out of
+  `ramdiag.s` at build time, and never call the ROM.
 - RAMDIAG never calls the ROM (2026-12-01): it writes the screen itself, because the tests overwrite the zero page,
   stack and screen holes the ROM's output routines rely on.
 - RAMDIAG (2026-12-01): menu first (RETURN starts the defaults), quick check then full passes, count errors and

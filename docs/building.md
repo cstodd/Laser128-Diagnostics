@@ -40,7 +40,7 @@ for b in c019test ramdiag zpprobe zphunt keytest vidtest; do python3 software/$b
 ```
 
 Current CRC32s: C019TEST 8f73b24a, RAMDIAG 71a926d0, ZPPROBE (version 5) 8564772d, ZPHUNT a4360155, KEYTEST
-c8bcdce0, VIDTEST 4191d336. RAMDIAG's build takes about 45 s (its model checks), VIDTEST about 12 s, the others a
+c8bcdce0, VIDTEST f7dcd638. RAMDIAG's build takes about 45 s (its model checks), VIDTEST about 12 s, the others a
 few seconds.
 
 `software/sim65.py` is shared with `cstodd/Laser128-ROMHacks`: copy it there after changing it, and check that

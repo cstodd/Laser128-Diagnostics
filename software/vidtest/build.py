@@ -198,12 +198,14 @@ def gfill(rt, page, dbl):
 
 def show(n): return '        LDA #%d\n        JSR SHOW\n' % n
 
+def prompt(color): return '        LDA #%d\n        JSR PROMPT\n' % color   # monitor: 0 monochrome, 1 color
+
 SCREENS = {}   # n: (mode, [checks])
 SWEEP = []     # (mode, kind, page, dbl, main pair, aux pair, frames a row, area)
 TEXTPATS = [0x00, 0xFF, 0x55, 0xAA]
 
 def sequence():
-    s = []
+    s = [prompt(0)]                                   # text screens: monochrome
     for n, alt in ((1, False), (2, True)):
         t = grid40(n, alt)
         s += [cpy(image('G40_%d' % n, t.bytes()), 0, 24, 1, 0), '        JSR %s\n' % ('M_T40A' if alt else 'M_T40P'), show(n)]
@@ -213,6 +215,7 @@ def sequence():
         s += [cpy(image('G80M_%d' % n, t.main()), 0, 24, 1, 0), cpy(image('G80A_%d' % n, t.aux()), 0, 24, 1, 1),
               '        JSR %s\n' % ('M_T80A' if alt else 'M_T80P'), show(n)]
         SCREENS[n] = ('M_T80A' if alt else 'M_T80P', [('tmain', 1, 0, 24, t.main()), ('taux', 1, 0, 24, t.aux())])
+    s.append(prompt(1))                               # graphics: color
     t = lores_mixed(5)
     s += [cpy(image('LMIX', t.bytes()), 0, 24, 1, 0), '        JSR M_LMIX\n', show(5)]
     SCREENS[5] = ('M_LMIX', [('tmain', 1, 0, 24, t.bytes())])
@@ -229,14 +232,18 @@ def sequence():
     SCREENS[9] = ('M_HMIX2', [('hmain', 2, RT_BANDS), ('tmain', 2, 20, 24, t.bytes(20, 24))])
     s += [gfill('RT_DBARS', 1, 1), '        JSR M_D1\n', show(10)]
     SCREENS[10] = ('M_D1', [('hmain', 1, RT_DBARS), ('haux', 1, RT_DBARS)])
-    # the sweep: text 80 pages 1 and 2 (4 fills, all 8 bits both ways), double hi-res pages 1 and 2 (white, black:
-    # bits 0-6 of main and aux), hi-res pages 1 and 2 (orange, green: bit 7 of main, the only place it shows)
+    # the sweep, graphics first (the monitor is on color): double hi-res pages 1 and 2 (white, black: bits 0-6 of
+    # main and aux), hi-res pages 1 and 2 (orange, green: bit 7 of main, the only place it shows); then, on
+    # monochrome, text 80 pages 1 and 2 (4 fills, all 8 bits both ways); the results screen and the next pass's
+    # text screens follow on monochrome without asking again
     s.append('        LDA #11\n        STA SCRN\n')
     for md, kind, page, dbl, pats, fpr, area in (
-            ('M_T80P', 0, 1, 1, [(p, p) for p in TEXTPATS], 3, 0), ('M_T80P2', 0, 2, 1, [(p, p) for p in TEXTPATS], 3, 2),
             ('M_D1', 1, 1, 1, [(0x7F, 0x7F), (0, 0)], 1, 4), ('M_D2', 1, 2, 1, [(0x7F, 0x7F), (0, 0)], 1, 6),
             ('M_HFULL1', 1, 1, 0, [(0xAA, 0xD5), (0x2A, 0x55)], 1, 4),
-            ('M_HFULL2', 1, 2, 0, [(0xAA, 0xD5), (0x2A, 0x55)], 1, 6)):
+            ('M_HFULL2', 1, 2, 0, [(0xAA, 0xD5), (0x2A, 0x55)], 1, 6),
+            ('M_T80P', 0, 1, 1, [(p, p) for p in TEXTPATS], 3, 0), ('M_T80P2', 0, 2, 1, [(p, p) for p in TEXTPATS], 3, 2)):
+        if md == 'M_T80P':
+            s.append(prompt(0))
         s.append('        JSR %s\n' % md)
         for m0, m1 in pats:
             a0, a1 = (m0, m1) if dbl else (0, 0)
@@ -300,9 +307,10 @@ SWITCHES = {0xC050: ('text', False), 0xC051: ('text', True), 0xC052: ('mixed', F
 class VLaser(rb.Laser):
     """RAMDIAG's model Laser with the display switches tracked, a snapshot of memory at each screen, and fast
     time (1,000 cycles per $C019 read: only frames matter here)."""
-    def __init__(s, prog, sym, keys=(), fault=None):
+    def __init__(s, prog, sym, keys=(), fault=None, esc_at=None):
         super().__init__(prog, banner=None, accel=False, fault=fault, keys=keys)
         s.sym, s.disp, s.shots, s.frames = sym, {'store80': False}, {}, 0
+        s.events, s.esc_at = [], esc_at              # what happened, in order; ESC once at that screen
     def rd(s, a):
         if a == 0xC019:
             s.t += 1000
@@ -315,9 +323,16 @@ class VLaser(rb.Laser):
             k, val = SWITCHES[a]; s.disp[k] = val
         return super().wr(a, v)
     def code(s, pc):
+        if pc == s.sym['MENU']:
+            s.events.append('menu')
+        if pc == s.sym['PRWAIT'] and not s.kbd & 0x80:  # the monitor prompt: the owner presses RETURN
+            s.events.append(('mono', 'color')[s.main[s.sym['MONOST']]])
+            s.kbd = 0x8D
         if pc == s.sym['SHOWN']:
             n = s.main[s.sym['SCRN']]
-            assert n not in s.shots, n
+            s.events.append(n)
+            if n == s.esc_at:
+                s.kbd, s.esc_at = 0x9B, None
             assert not (s.ramrd or s.ramwrt or s.altzp or s.disp['store80']), n
             s.shots[n] = (dict(s.disp), bytes(s.main), bytes(s.aux), s.t)
         if pc == s.sym['RESULTS'] and not hasattr(s, 'swept'):
@@ -325,8 +340,8 @@ class VLaser(rb.Laser):
         return super().code(pc)
 
 
-def run(code, sym, keys=(), fault=None):
-    m = VLaser(code, sym, keys=keys, fault=fault)
+def run(code, sym, keys=(), fault=None, esc_at=None):
+    m = VLaser(code, sym, keys=keys, fault=fault, esc_at=esc_at)
     m.putc = {sym['COUT']}
     o = sym['RESWAIT'] - ORG
     m.stops[sym['RESWAIT']] = bytes(IMG_[o:o + 3])
@@ -400,6 +415,8 @@ def main():
     m, rows = run(code, sym)
     check_screens(m)
     check_sweep_end(m)
+    PASS1 = ['mono', 1, 2, 3, 4, 'color', 5, 6, 7, 8, 9, 10, 'mono']
+    assert m.events == ['menu'] + PASS1, m.events
     res = '\n'.join(rows)
     for line in rows:
         assert len(line) <= 39, line
@@ -409,9 +426,10 @@ def main():
     assert 'VIDTEST: PASS 1 DONE' in res, res
     frames = [(m.shots[n][3]) / 17024 for n in range(1, 11)]
     gaps = [b - a for a, b in zip(frames, frames[1:])]
-    assert all(239 <= g <= 250 for g in gaps), gaps
-    print('  model checks passed: screens 1-10 hold the right bytes and switches; 4 s each; the sweep leaves')
-    print('  every page with its last pattern; results all OK')
+    assert all(239 <= g <= 250 for i, g in enumerate(gaps) if i != 3), gaps    # 4 -> 5: the color prompt
+    print('  model checks passed: screens 1-10 hold the right bytes and switches; 4 s each; monochrome asked')
+    print('  before the text screens and the text sweep, color before the graphics; the sweep leaves every page')
+    print('  with its last pattern; results all OK')
     print('\n'.join('  | ' + l for l in rows))
 
     # injected faults (reads only): aux $0900 bit 3 reads 0 (text page 2, row 2, column 0: 2 of the 4 text
@@ -433,6 +451,12 @@ def main():
     t = [m.shots[n][3] / 17024 for n in (2, 3)]
     assert t[1] - t[0] < 239, t
     print('  a key holds screen 2 and the next key moves on (screen 2 shown %d frames)' % (t[1] - t[0]))
+
+    # ESC during screen 3: back to the list, then a fresh start (monochrome asked again)
+    m, rows = run(code, sym, esc_at=3)
+    assert m.events == ['menu', 'mono', 1, 2, 3, 'menu'] + PASS1, m.events
+    check_screens(m)
+    print('  ESC during screen 3 goes back to the list; the run then starts afresh')
 
     d = os.path.join(HERE, 'dist'); os.makedirs(d, exist_ok=True)
     disk = prodisk.boot_image('VIDTEST', [], sys_first=[('VIDTEST.SYSTEM', 0xFF, 0x2000, code)])

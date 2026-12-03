@@ -56,7 +56,7 @@ Any key shows its code, its name(s) from Table 6.2, whether a key is held down n
 count of presses and repeats. For chasing an intermittent key by pressing it over and over.
 
 ## VIDTEST
-**Built** (2026-12-03, `software/vidtest/`, CRC32 4191d336, model-checked only); the README there has the screen
+**Built** (2026-12-03, `software/vidtest/`, now CRC32 f7dcd638; the first build looked great on the 128EX); the README there has the screen
 list, what to look for, and the memory sweep. Differences from the table below: the 80-column screens show every
 code twice (aux, then main) so a bank fault shows as a mismatched pair; the hi-res page 2 screen also shows text
 page 2 in its 4 text lines; the sweep fills row by row in screen order so an address fault shows as a change ahead

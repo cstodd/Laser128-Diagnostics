@@ -45,6 +45,9 @@ logic probe, FloppyEmu (5.25" / 3.5" / SmartPort modes), CFFA card, T48 EPROM pr
   or video. Say which results are model-only.
 - **Machine facts need a source** (Tech Ref page, ROM address, owner measurement). Mark guesses as guesses.
 - **Builds are reproducible:** each `build.py` regenerates its `dist/` byte for byte from an unchanged tree.
+- **Deliver disk images as download cards:** whenever a `.po` (or anything else for the owner's bench) is built or
+  changed, send it with the file-sending tool (SendUserFile, `display: attach`) and give its CRC32 in the caption.
+  A path in text is not downloadable for the owner.
 - **Owner instructions:** plain English; one monitor command per line (values after `addr:` are *stored*); the
   owner's keyboard is unreliable, so prefer programs on disk to typing; screens fit 40 columns.
 - **Git:** develop on the branch the session is given; commit and push when a piece of work is done; no pull

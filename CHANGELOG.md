@@ -4,6 +4,10 @@ Newest first. Rule (see `CLAUDE.md`): add an entry at least every couple of hour
 session.
 
 ## 2026-12-03
+- **VIDTEST f7dcd638** (model-checked only), after the owner's run of 4191d336 on the 128EX ("looks great"): asks for
+  the monitor on monochrome before the text screens and on color before the graphics (a key continues; the sweep now
+  does its graphics half first, so a pass asks twice); ESC anywhere goes back to the list and starts afresh.
+- CLAUDE.md: disk images go to the owner as download cards (the file-sending tool), with the CRC32.
 - **VIDTEST** (`software/vidtest/`, CRC32 4191d336, model-checked only): 10 screens that advance every 4 s (any key
   holds, any key goes on): all 256 characters in 40 and 80 columns (80: each code from aux and from main, side by
   side), both character sets; lo-res bars (mixed) and checkerboard; hi-res bars (mixed) and one-dot grid; hi-res

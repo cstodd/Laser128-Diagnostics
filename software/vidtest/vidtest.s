@@ -34,6 +34,12 @@ ST1:    LDA AUXR,X
         STA AUXCMP,X
         DEX
         BPL ST1
+; the list of screens (ESC comes back here from anywhere: a fresh start, counts cleared)
+MENU:   LDX #$FF
+        TXS
+        STA $C002
+        STA $C004
+        STX MONOST         ; monitor setting not asked yet
         LDX #15            ; error counts, main and aux
 ST2:    STZ ERRM,X
         DEX
@@ -49,7 +55,7 @@ ST2:    STZ ERRM,X
         .byte $8D
         .aschi "4 SECONDS EACH. ANY KEY HOLDS A SCREEN,"
         .byte $8D
-        .aschi "ANY KEY AGAIN GOES ON."
+        .aschi "ANY KEY AGAIN GOES ON. ESC: THIS LIST."
         .byte $8D,$8D
         .aschi " 1 40 COLUMNS: ALL 256 CHARACTERS"
         .byte $8D
@@ -72,6 +78,10 @@ ST2:    STZ ERRM,X
         .aschi "10 DOUBLE HI-RES: 16 COLOR BARS"
         .byte $8D
         .aschi "11 MEMORY SWEEP (ABOUT 40 S), RESULTS"
+        .byte $8D,$8D
+        .aschi "IT ASKS FOR MONOCHROME FOR THE TEXT, AND"
+        .byte $8D
+        .aschi "COLOR FOR THE GRAPHICS."
         .byte $8D,$8D
         .aschi "STARTS IN 10 S (ANY KEY: NOW)."
         .byte $8D
@@ -160,7 +170,7 @@ RS1:    LDA #<ANAMES
         .byte $8D,$8D
         .aschi "NEXT PASS IN 10 S. ANY KEY: HOLD."
         .byte $8D
-        .aschi "CTRL-RESET: QUIT."
+        .aschi "ESC: THE LIST.  CTRL-RESET: QUIT."
         .byte 0
 RESWAIT:
         STZ SKIP
@@ -217,12 +227,16 @@ WF9:    RTS
 ; a key: hold until another key (each debounced), then SKIP = 1
 KEYCHK: LDA $C000
         BPL KC9
+        CMP #$9B           ; ESC: back to the list
+        BEQ TOMENU
         BIT $C010
         LDA #30
         JSR FRAMESN
         BIT $C010
 KC1:    LDA $C000
         BPL KC1
+        CMP #$9B
+        BEQ TOMENU
         BIT $C010
         LDA #20
         JSR FRAMESN
@@ -230,6 +244,48 @@ KC1:    LDA $C000
         LDA #1
         STA SKIP
 KC9:    RTS
+TOMENU: BIT $C010
+        JMP MENU
+
+; ask for the monitor setting A (0 monochrome, 1 color) unless it was the last asked; wait for a key
+PROMPT: CMP MONOST
+        BNE PR0
+        RTS
+PR0:    STA MONOST
+        JSR M_T40P
+        JSR HOME
+        LDA #10
+        STA CROW
+        LDA MONOST
+        BNE PR1
+        JSR PRINTI
+        .aschi "PLEASE SET THE MONITOR TO MONOCHROME"
+        .byte $8D
+        .aschi "FOR CLARITY (TEXT SCREENS NEXT)."
+        .byte 0
+        BRA PR2
+PR1:    JSR PRINTI
+        .aschi "PLEASE SET THE MONITOR BACK TO COLOR"
+        .byte $8D
+        .aschi "(GRAPHICS SCREENS NEXT)."
+        .byte 0
+PR2:    JSR PRINTI
+        .byte $8D,$8D
+        .aschi "THEN PRESS A KEY TO CONTINUE."
+        .byte $8D
+        .aschi "ESC: THE LIST."
+        .byte 0
+        BIT $C010
+PRWAIT: LDA $C000
+        BPL PRWAIT
+        CMP #$9B
+        BNE PR3
+        JMP TOMENU
+PR3:    BIT $C010
+        LDA #20            ; let the key go
+        JSR FRAMESN
+        BIT $C010
+        RTS
 
 ; wait A frames, keys ignored
 FRAMESN:
@@ -437,6 +493,7 @@ PASS:   .byte 0,0
 ERRM:   .byte 0,0,0,0,0,0,0,0
 ERRA:   .byte 0,0,0,0,0,0,0,0
 SCRN:   .byte 0
+MONOST: .byte $FF
 SKIP:   .byte 0
 WN:     .byte 0
 WN2:    .byte 0

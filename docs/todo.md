@@ -3,11 +3,12 @@
 Checks only real machines can answer. Tick them off here and put the results in the topic doc
 (`machines.md`), with the machine's serial number.
 
-- [ ] **VIDTEST** (`software/vidtest/dist/VIDTEST.po`, CRC32 4191d336), 128EX first: let it run one pass (about
+- [ ] **VIDTEST** (`software/vidtest/dist/VIDTEST.po`, CRC32 f7dcd638), 128EX first: let it run one pass (about
       1.5 minutes); any key holds a screen to look closely. For each of the 11 screens, does it look as the table in
       `software/vidtest/README.md` says? During the sweep, does anything change ahead of the filling edge, or stay
       behind it? Photograph the results screen and anything odd, with the screen number. (Color adapter: Laser
       on MONO.)
+      - [x] 4191d336 on the 128EX (2026-12-03): looks great; asked for the monitor prompts and ESC (done in f7dcd638).
 - [ ] **KEYTEST** (`software/keytest/dist/KEYTEST.po`, CRC32 c8bcdce0): the guided test on each machine (start with the
       one whose keyboard is unreliable); photograph the summary and note the machine. Check: do the triangles and
       arrows show as MouseText glyphs on the map? Does a wrong key now wait for the right one? Do both CAPS LOCK

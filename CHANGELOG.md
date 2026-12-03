@@ -4,6 +4,9 @@ Newest first. Rule (see `CLAUDE.md`): add an entry at least every couple of hour
 session.
 
 ## 2026-12-03
+- **KEYTEST c8bcdce0 works on the 128EX** (owner; the oxidized keyboard): MouseText triangles and arrows, wrong
+  keys wait. CAPS LOCK/SHIFT/CONTROL register only with another key; `$C063` shows SHIFT only with another key
+  held. C and Z need a hard press. A proper SHIFT/CONTROL/CAPS LOCK test and an HGR map are parked; VIDTEST next.
 - **KEYTEST c8bcdce0** (model-checked only), after the owner's first run of bb8ee782 (machine not recorded):
   a wrong key no longer ends the step (it says `WRONG KEY $xx: TRY AGAIN` and waits; WRONG only after 10 s with no
   right code; the summary counts the retries); the CAPS LOCK steps judge the code only, because CAPS LOCK on seemed

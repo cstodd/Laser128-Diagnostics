@@ -22,8 +22,9 @@ pp. 72–76 (PDF +3):
   held down now** (reading `$C010` also clears the strobe).
 - The Apple keys (open and closed triangles) read at `$C061` / `$C062` bit 7, as on a //c (owner's first KEYTEST
   run, 2026-12-03). SHIFT and CONTROL alone make no code. CAPS LOCK latches; while it is on, the test behaved as if
-  a key were held (`$C010` bit 7), which is a guess from that run, to confirm in free mode. Whether `$C063` reads
-  SHIFT (as on a //e with the shift-key wire) is not known.
+  a key were held (`$C010` bit 7), a guess from that run. On the 128EX (owner, 2026-12-03, KEYTEST c8bcdce0):
+  CAPS LOCK, SHIFT and CONTROL register only together with another key; `$C063` shows SHIFT only while another
+  key is held with it, not SHIFT alone.
 - The keyboard encoder of the original Laser 128 is an 8048 (U69, sheet E-9); the later models' is not known.
 - Whether the 128EX and EX/2 have the same 90-key layout is not confirmed (the owner can tell from the machines).
 

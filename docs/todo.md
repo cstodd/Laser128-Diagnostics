@@ -8,6 +8,9 @@ Checks only real machines can answer. Tick them off here and put the results in 
       arrows show as MouseText glyphs on the map? Does a wrong key now wait for the right one? Do both CAPS LOCK
       steps pass without a pause? In free mode: does CAPS LOCK on show `KEY HELD: YES`, and does `$C063` change
       with SHIFT? A few minutes of free mode on any bad key.
+      - [x] c8bcdce0 on the 128EX with the oxidized keyboard (2026-12-03): glyphs right, wrong key waits; CAPS LOCK,
+            SHIFT, CONTROL register only with another key; `$C063` shows SHIFT only with another key held; C and Z
+            need a hard press. Serial to confirm (presumably 1002869). Other machines still to run.
       - [x] First build bb8ee782 (2026-12-03, machine not recorded): ran; wrong key advanced, CAPS LOCK paused the
             test, arrows unclear; the triangles register. Fixed in c8bcdce0.
 - [x] **RAMDIAG milestone 3** (`software/ramdiag/dist/RAMDIAG.po`, CRC32 71a926d0) on the 128EX: with the

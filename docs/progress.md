@@ -17,14 +17,13 @@ owner's runs; VIDTEST is designed (owner's decisions recorded) and is the next t
 | Machine facts (`docs/machines.md`) | RAM chip maps for all four: original (Tech Ref v1), New 128 and 128EX (Tech Ref v2), EX/2 (inferred from the 128EX); frame counts and speeds measured on all four |
 | C019TEST (`software/c019test/`) | built (CRC32 8f73b24a); works on all four machines (83%; EX/2 76–77%) |
 | ZPPROBE / ZPHUNT (`software/zpprobe/`, `software/zphunt/`) | **investigation concluded (2026-12-03):** on the 128EX a slow chip in U8 makes the machine silently drop whole writes to main RAM at 3.6 MHz after the right sequence; the writes land nowhere checked. None with the 41464-10 |
-| KEYTEST (`software/keytest/`) | first run by the owner (bb8ee782) found three problems, fixed in **c8bcdce0** (model-checked only): a wrong key no longer ends the step, CAPS LOCK steps don't use the held flag, MouseText triangles and arrows on the map. The triangles register at `$C061`/`$C062` |
+| KEYTEST (`software/keytest/`) | first run by the owner (bb8ee782) found three problems, fixed in **c8bcdce0**, which **works on the 128EX** (owner, 2026-12-03): MouseText map, wrong key waits, found C and Z needing a hard press. SHIFT/CONTROL/CAPS LOCK alone: parked for a later deep dive |
 | RAMDIAG (`software/ramdiag/`) | **milestone 3 works** (CRC32 71a926d0; owner's runs on the 128EX, 2026-12-03). Milestone 2 works on all four machines and passed the acceptance test. Image 8,134 of 8,192 bytes: full |
 
 ## Next
-1. **Owner:** KEYTEST (CRC32 c8bcdce0) on the machines, starting with the unreliable keyboard (`docs/todo.md`):
-   the summary, MouseText on the map, CAPS LOCK in free mode, `$C063` with SHIFT. Fix the layout table in
-   `software/keytest/build.py` if a keyboard differs.
-2. **Build VIDTEST** (`docs/keyboard-video-design.md`): automatic sequence, any key holds a screen; text 40/80,
+1. **Build VIDTEST** (owner's priority, 2026-12-03). KEYTEST is good enough for now; later: SHIFT/CONTROL/CAPS
+   LOCK on their own, an HGR keyboard map, runs on the other machines.
+2. **VIDTEST details** (`docs/keyboard-video-design.md`): automatic sequence, any key holds a screen; text 40/80,
    MouseText, lo-res, hi-res, double hi-res, mixed/page 2, and a display-memory sweep (the only test of the 128EX's
    shadow video RAM U35/U36). Write the screen directly, no ROM; reuse RAMDIAG's screen routines as KEYTEST does.
 3. RAMDIAG: make room (8,134 of 8,192 bytes) before adding anything; then the aux test entirely from aux RAM
@@ -41,9 +40,8 @@ owner's runs; VIDTEST is designed (owner's decisions recorded) and is the next t
   on WE/CAS of U8/U9 during a ZPHUNT failure could show it. For RAMDIAG it is settled: on the 128EX a slow main chip
   shows as whole-byte errors in whichever region runs, so the diagnosis must say "whole-byte errors at 3.6 MHz:
   main RAM too slow or timing" rather than name a chip.
-- KEYTEST: do the 128EX/EX/2 keyboards match the Tech Ref v1 layout? Does a latched CAPS LOCK read as "key held"
-  on `$C010` (the owner's first run suggests so)? Can SHIFT be read at `$C063`? The Apple keys do read at
-  `$C061`/`$C062` (owner, 2026-12-03).
+- KEYTEST: how to test SHIFT, CONTROL and CAPS LOCK on their own: they register only with another key, and
+  `$C063` shows SHIFT only while another key is held (owner, 128EX, 2026-12-03). Parked.
 - The speed ratios in the frame-timing loop (×2.29, ×3.30, not 2.3 and 3.6): the guess is that I/O reads stay at
   1 MHz timing (`machines.md`). Not measured.
 

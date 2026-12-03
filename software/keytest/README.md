@@ -45,6 +45,14 @@ an intermittent key. Ctrl-Reset quits (both modes).
   as `< > V ^`, and the `^` (up arrow) was mistaken for the `/?` key; turning CAPS LOCK on held the test until it
   was turned off again and then counted a DOUBLE. The open and closed triangles register on their own; CONTROL
   and SHIFT don't (expected: they make no code alone and are tested with A).
+- **Second run** (owner, 2026-12-03, CRC32 c8bcdce0, the 128EX with the oxidized keyboard; serial to confirm,
+  presumably 1002869): the triangles and arrows show as MouseText glyphs; a wrong key waits for the right one.
+  CAPS LOCK, SHIFT and CONTROL register only together with another key (nothing on their own, in free mode too).
+  `$C063` does not change while SHIFT alone is held, but shows SHIFT while another key is held with it. Every key
+  registers; the trouble keys on that keyboard are **C and Z**, which need a hard press (oxidized contacts).
+- Parked (owner): a better test for SHIFT, CONTROL and CAPS LOCK (one idea: hold them with the nearest working key,
+  which a badly failing keyboard makes hard); an HGR-drawn keyboard map, as a later milestone. Free mode is good
+  enough for most diagnosis.
 
 ## Built from
 - `keytest.s`: the program (runs at `$2000`, writes the screen itself, calls no ROM routine; times everything in

@@ -136,6 +136,8 @@ Hardware notes:
 
   | B (owner unsure: A and B may have been swapped) | U8, **ZPPROBE** (CRC32 680c34a8), 2026-12-03 | no errors on any line: zero page and the control pages, 1 and 3.6 MHz, with and without a wait |
 
+  | (as above) | U8, ZPPROBE 1 straight after RAMDIAG had been failing | still no errors: not simply heat |
+
   The counts vary from run to run (the identical 221/204 was a coincidence or a misreading). The error-log run is
   the clearest: with a Sharp chip in U8, the main RAM tests above zero page (address, March, execution) and all the
   aux tests were clean at 3.6 MHz; the errors were whole bytes reading `$00` from `$0074` up, about the 140 bytes

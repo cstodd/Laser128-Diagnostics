@@ -4,6 +4,10 @@ Newest first. Rule (see `CLAUDE.md`): add an entry at least every couple of hour
 session.
 
 ## 2026-12-03
+- ZPPROBE 1 also clean straight after RAMDIAG had been failing, so heat alone isn't the trigger. **ZPPROBE 2**
+  (CRC32 03f62696) copies RAMDIAG's conditions: code at `$A000`, RAMDIAG's seeds, the language card exercised first,
+  and a frame-count check of whether writing `$0074` reaches the speed register `$C074` (the errors began exactly
+  at `$0074`). Model-checked only.
 - ZPPROBE (CRC32 680c34a8) on the 128EX with a Sharp chip in U8 (B, though A and B may have been swapped): no
   errors on any line. Next: the other chip, and ZPPROBE straight after a warm-up under RAMDIAG.
 

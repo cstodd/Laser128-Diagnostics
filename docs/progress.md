@@ -8,8 +8,8 @@ one chip's bits fail, and a diagnosis. On the 128EX: "NO ERRORS FOUND" with the 
 with a Sharp LH2464-12 in U8. The Sharp-chip investigation (ZPPROBE, ZPHUNT) is concluded as far as software can
 go: a slow main chip makes the 128EX silently drop whole writes to main RAM at 3.6 MHz (`machines.md`).
 
-**Now: KEYTEST and VIDTEST** (`docs/keyboard-video-design.md`). KEYTEST is built and model-checked, waiting for the
-owner's runs; VIDTEST is designed (owner's decisions recorded) and is the next thing to build.
+**Now: VIDTEST** (`docs/keyboard-video-design.md`, `software/vidtest/`): built and model-checked (CRC32 4191d336),
+waiting for the owner's first run. KEYTEST works on the 128EX (2026-12-03); its open points are parked.
 
 | Part | Status |
 |---|---|
@@ -18,14 +18,14 @@ owner's runs; VIDTEST is designed (owner's decisions recorded) and is the next t
 | C019TEST (`software/c019test/`) | built (CRC32 8f73b24a); works on all four machines (83%; EX/2 76–77%) |
 | ZPPROBE / ZPHUNT (`software/zpprobe/`, `software/zphunt/`) | **investigation concluded (2026-12-03):** on the 128EX a slow chip in U8 makes the machine silently drop whole writes to main RAM at 3.6 MHz after the right sequence; the writes land nowhere checked. None with the 41464-10 |
 | KEYTEST (`software/keytest/`) | first run by the owner (bb8ee782) found three problems, fixed in **c8bcdce0**, which **works on the 128EX** (owner, 2026-12-03): MouseText map, wrong key waits, found C and Z needing a hard press. SHIFT/CONTROL/CAPS LOCK alone: parked for a later deep dive |
+| VIDTEST (`software/vidtest/`) | built and model-checked (CRC32 **4191d336**): 10 screens (text 40/80 both sets, lo-res, hi-res, page 2, double hi-res), a display-memory sweep with CPU read-back, results. Not yet run |
 | RAMDIAG (`software/ramdiag/`) | **milestone 3 works** (CRC32 71a926d0; owner's runs on the 128EX, 2026-12-03). Milestone 2 works on all four machines and passed the acceptance test. Image 8,134 of 8,192 bytes: full |
 
 ## Next
-1. **Build VIDTEST** (owner's priority, 2026-12-03). KEYTEST is good enough for now; later: SHIFT/CONTROL/CAPS
-   LOCK on their own, an HGR keyboard map, runs on the other machines.
-2. **VIDTEST details** (`docs/keyboard-video-design.md`): automatic sequence, any key holds a screen; text 40/80,
-   MouseText, lo-res, hi-res, double hi-res, mixed/page 2, and a display-memory sweep (the only test of the 128EX's
-   shadow video RAM U35/U36). Write the screen directly, no ROM; reuse RAMDIAG's screen routines as KEYTEST does.
+1. **Owner:** VIDTEST (CRC32 4191d336) on the 128EX first, then the others (`docs/todo.md`): does each screen
+   look as `software/vidtest/README.md` says; anything ahead of or behind the sweep's edge; the results screen.
+2. KEYTEST, parked (owner, 2026-12-03): SHIFT/CONTROL/CAPS LOCK on their own, an HGR keyboard map, runs on the
+   other machines.
 3. RAMDIAG: make room (8,134 of 8,192 bytes) before adding anything; then the aux test entirely from aux RAM
    (kernel in the aux language card, ALTZP on); run M3 on the other three machines. Later: one diagnostics disk
    with a menu (RAMDIAG, KEYTEST, VIDTEST).

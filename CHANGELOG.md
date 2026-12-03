@@ -4,6 +4,13 @@ Newest first. Rule (see `CLAUDE.md`): add an entry at least every couple of hour
 session.
 
 ## 2026-12-03
+- **VIDTEST** (`software/vidtest/`, CRC32 4191d336, model-checked only): 10 screens that advance every 4 s (any key
+  holds, any key goes on): all 256 characters in 40 and 80 columns (80: each code from aux and from main, side by
+  side), both character sets; lo-res bars (mixed) and checkerboard; hi-res bars (mixed) and one-dot grid; hi-res
+  and text page 2; double hi-res bars (COLORTEST's colors). Then a display-memory sweep, row by row in screen
+  order, of text and hi-res pages 1 and 2, main and aux, with a CPU read-back, and a results screen; then again.
+  Runs at `$6000`; 80STORE off throughout; aux read back from a routine in page 1. Model checks: every screen's
+  bytes and switches, the sweep's end state, injected faults found, a key holding a screen.
 - **KEYTEST c8bcdce0 works on the 128EX** (owner; the oxidized keyboard): MouseText triangles and arrows, wrong
   keys wait. CAPS LOCK/SHIFT/CONTROL register only with another key; `$C063` shows SHIFT only with another key
   held. C and Z need a hard press. A proper SHIFT/CONTROL/CAPS LOCK test and an HGR map are parked; VIDTEST next.

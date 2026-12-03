@@ -30,17 +30,18 @@ Plain Python 3, no other dependencies. Run commands from the repository root.
 Each program has `software/<name>/build.py`, which assembles it, runs its model checks (stopping on
 the first failure) and writes `dist/` (binary, `.po` disk). Builds must reproduce `dist/` byte for byte.
 
-**Shared code:** ZPPROBE, ZPHUNT and KEYTEST copy RAMDIAG's screen routines (`HOME`, `COUT`, `PRINTI`, `PRDEC`,
+**Shared code:** ZPPROBE, ZPHUNT, KEYTEST and VIDTEST copy RAMDIAG's screen routines (`HOME`, `COUT`, `PRINTI`, `PRDEC`,
 `GETKEY`, `FRAME`, `PRNTH`, the row tables) out of `software/ramdiag/ramdiag.s` at build time, through
-`software/zpprobe/build.py` (`lib()`, `block()`); ZPHUNT and KEYTEST also use RAMDIAG's model Laser
+`software/zpprobe/build.py` (`lib()`, `block()`); ZPHUNT, KEYTEST and VIDTEST also use RAMDIAG's model Laser
 (`software/ramdiag/build.py`). After changing those routines, rebuild everything and check which CRCs changed:
 
 ```
-for b in c019test ramdiag zpprobe zphunt keytest; do python3 software/$b/build.py | tail -1; done
+for b in c019test ramdiag zpprobe zphunt keytest vidtest; do python3 software/$b/build.py | tail -1; done
 ```
 
 Current CRC32s: C019TEST 8f73b24a, RAMDIAG 71a926d0, ZPPROBE (version 5) 8564772d, ZPHUNT a4360155, KEYTEST
-c8bcdce0. RAMDIAG's build takes about 45 s (its model checks), the others a few seconds.
+c8bcdce0, VIDTEST 4191d336. RAMDIAG's build takes about 45 s (its model checks), VIDTEST about 12 s, the others a
+few seconds.
 
 `software/sim65.py` is shared with `cstodd/Laser128-ROMHacks`: copy it there after changing it, and check that
 repo's builds still reproduce (`for b in software/*/build.py; do python3 $b; done`, then `git status`).

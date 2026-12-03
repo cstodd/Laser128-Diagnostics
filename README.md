@@ -6,7 +6,8 @@ built-in self-tests these machines never had. Each is a bootable ProDOS disk ima
 | Program | What | Status |
 |---|---|---|
 | RAMDIAG | all 128K of system RAM at every CPU speed; names the failing chip; diagnosis | works (milestone 3) |
-| KEYTEST | the keyboard, key by key (bounces, wrong codes, dead keys), and a free mode | built, not yet run |
+| KEYTEST | the keyboard, key by key (bounces, wrong codes, dead keys), and a free mode | works on the 128EX |
+| VIDTEST | the display: text 40/80, MouseText, lo-res, hi-res, double hi-res, page 2, and a display-memory sweep | built, not yet run |
 | VIDTEST | video modes and display memory (incl. the 128EX's shadow video RAM) | designed |
 | C019TEST | is `$C019` a VBL flag? (answered: yes, on all four) | done |
 | ZPPROBE, ZPHUNT | the 128EX's dropped writes with a slow DRAM chip | investigation tools |

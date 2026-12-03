@@ -56,6 +56,12 @@ Any key shows its code, its name(s) from Table 6.2, whether a key is held down n
 count of presses and repeats. For chasing an intermittent key by pressing it over and over.
 
 ## VIDTEST
+**Built** (2026-12-03, `software/vidtest/`, CRC32 4191d336, model-checked only); the README there has the screen
+list, what to look for, and the memory sweep. Differences from the table below: the 80-column screens show every
+code twice (aux, then main) so a bank fault shows as a mismatched pair; the hi-res page 2 screen also shows text
+page 2 in its 4 text lines; the sweep fills row by row in screen order so an address fault shows as a change ahead
+of the edge, and the CPU reads each page back, separating RAM faults from video-side faults.
+
 A sequence of test screens. Each pattern is chosen so that a stuck bit, a wrong address line or a bad character in
 the video ROM stands out to the eye:
 

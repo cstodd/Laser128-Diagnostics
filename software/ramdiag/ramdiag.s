@@ -173,7 +173,7 @@ MENU:   LDX #$FF
         TXS
         JSR HOME
         JSR PRINTI
-        .aschi "RAMDIAG M2"
+        .aschi "RAMDIAG M3"
         .byte $8D,0
         JSR PRMODEL
         JSR PRINTI
@@ -1004,7 +1004,7 @@ RPD:    LDA #<MAINLOOP
 SHOWSTAT:
         JSR HOME
         JSR PRINTI
-        .aschi "RAMDIAG M2  "
+        .aschi "RAMDIAG M3  "
         .byte 0
         JSR PRMODEL
         JSR PRINTI
@@ -1231,7 +1231,11 @@ SH11F:  LDA FRD
         ORA #$B0
         JSR COUT
 SH11G:  JSR CROUT
-SH12:   JSR CROUT
+SH12:   LDA MODE           ; the diagnosis, on the final screen
+        BEQ SH12A
+        JSR CROUT
+        JSR DIAG
+SH12A:  JSR CROUT
         LDA MODE
         BNE SH13
         JSR PRINTI
@@ -1252,6 +1256,340 @@ SH15:   JSR PRINTI
         .aschi "CTRL-RESET: QUIT (RAM IS OVERWRITTEN)"
         .byte $8D,0
         RTS
+
+; ---------------------------------------------------------------- diagnosis (milestone 3)
+; From the counts: at which tested speeds there were errors (FSP, bits 1/2/4 = 1/2.3/3.6 MHz), which rows (chips)
+; have errors, and which banks show whole-byte errors (WMASK: both chips failing and whole-byte errors at least a
+; quarter of the larger chip's count; on the 128EX a slow chip makes a whole bank fail, so no chip is named then).
+DIAG:   STZ FSP
+        STZ TSP
+        STZ SROW
+        STZ WMASK
+        STZ DGR
+DG1:    LDX DGR            ; RT[row] = errors over all speeds (saturating)
+        STZ RTLO,X
+        STZ RTHI,X
+        STZ DGS
+DG2:    LDA DGR            ; X = (row*3 + speed)*2
+        ASL A
+        CLC
+        ADC DGR
+        CLC
+        ADC DGS
+        ASL A
+        TAX
+        LDA ERRS,X
+        ORA ERRS+1,X
+        BEQ DG4
+        LDY DGS
+        LDA BITTAB,Y
+        ORA FSP
+        STA FSP
+        LDY DGR
+        LDA RTLO,Y
+        CLC
+        ADC ERRS,X
+        STA RTLO,Y
+        LDA RTHI,Y
+        ADC ERRS+1,X
+        STA RTHI,Y
+        BCC DG4
+        LDA #$FF
+        STA RTLO,Y
+        STA RTHI,Y
+DG4:    INC DGS
+        LDA DGS
+        CMP #3
+        BNE DG2
+        INC DGR
+        LDA DGR
+        CMP #4
+        BNE DG1
+        LDX #2             ; TSP: the speeds tested
+DG5:    LDA TESTED,X
+        BEQ DG6
+        LDA BITTAB,X
+        ORA TSP
+        STA TSP
+DG6:    DEX
+        BPL DG5
+        LDA FSP
+        BNE DG7
+        JSR PRINTI
+        .aschi "DIAGNOSIS: NO ERRORS FOUND."
+        .byte $8D,0
+        RTS
+DG7:    STZ DGB            ; whole-byte banks
+DG8:    LDA DGB
+        ASL A
+        TAY                ; Y = the bank's first row
+        LDA RTLO,Y
+        ORA RTHI,Y
+        BEQ DG10
+        LDA RTLO+1,Y
+        ORA RTHI+1,Y
+        BEQ DG10
+        LDA RTLO,Y         ; M = the larger row count
+        STA MLO
+        LDA RTHI,Y
+        STA MHI
+        LDA RTHI+1,Y
+        CMP MHI
+        BCC DG9
+        BNE DG8A
+        LDA RTLO+1,Y
+        CMP MLO
+        BCC DG9
+DG8A:   LDA RTLO+1,Y
+        STA MLO
+        LDA RTHI+1,Y
+        STA MHI
+DG9:    LDA DGB            ; W = whole-byte errors x 4
+        ASL A
+        TAX
+        LDA BOTHS,X
+        STA WLO
+        LDA BOTHS+1,X
+        STA WHI
+        ASL WLO
+        ROL WHI
+        BCS DGW
+        ASL WLO
+        ROL WHI
+        BCS DGW
+        LDA WHI            ; W >= M: a whole-byte bank
+        CMP MHI
+        BCC DG10
+        BNE DGW
+        LDA WLO
+        CMP MLO
+        BCC DG10
+DGW:    LDX DGB
+        LDA BITTAB,X
+        ORA WMASK
+        STA WMASK
+DG10:   INC DGB
+        LDA DGB
+        CMP #2
+        BEQ DG10X
+        JMP DG8
+DG10X:
+        LDX #0             ; SROW: chips with errors, outside whole-byte banks
+DG11:   LDA RTLO,X
+        ORA RTHI,X
+        BEQ DG12
+        TXA
+        LSR A
+        TAY
+        LDA BITTAB,Y
+        AND WMASK
+        BNE DG12
+        LDA BITTAB,X
+        ORA SROW
+        STA SROW
+DG12:   INX
+        CPX #4
+        BNE DG11
+        JSR PRINTI         ; line 1: when
+        .aschi "DIAGNOSIS: ERRORS "
+        .byte 0
+        LDA FSP
+        AND #1
+        BEQ DGL1
+        JMP DGA            ; at 1 MHz
+DGL1:   LDA TSP
+        AND #1
+        BNE DGL2
+        JMP DGU            ; 1 MHz not tested
+DGL2:
+        LDA #1
+        STA TIMING
+        LDA FSP
+        CMP #4
+        BNE DGT1
+        JSR PRINTI
+        .aschi "ONLY AT 3.6 MHZ"
+        .byte $8D,0
+        JMP DGP
+DGT1:   CMP #2
+        BNE DGT2
+        JSR PRINTI
+        .aschi "ONLY AT 2.3 MHZ"
+        .byte $8D,0
+        JMP DGP
+DGT2:   JSR PRINTI
+        .aschi "ONLY ABOVE 1 MHZ"
+        .byte $8D,0
+        JMP DGP
+DGA:    STZ TIMING
+        LDA TSP
+        CMP #1
+        BNE DGA1
+        JSR PRINTI
+        .aschi "AT 1 MHZ"
+        .byte $8D,0
+        JMP DGP
+DGA1:   JSR PRINTI
+        .aschi "AT 1 MHZ TOO"
+        .byte $8D,0
+        JMP DGP
+DGU:    LDA #2
+        STA TIMING
+        JSR PRINTI
+        .aschi "(1 MHZ NOT TESTED)"
+        .byte $8D,0
+DGP:    LDA WMASK          ; whole-byte banks
+        BNE DGP0
+        JMP DGS1
+DGP0:
+        JSR PRINTI
+        .aschi "WHOLE BYTES IN "
+        .byte 0
+        LDA WMASK
+        CMP #2
+        BEQ DGW2
+        JSR PRINTI
+        .aschi "MAIN"
+        .byte 0
+        LDA WMASK
+        CMP #3
+        BNE DGW3
+        JSR PRINTI
+        .aschi " AND "
+        .byte 0
+DGW2:   JSR PRINTI
+        .aschi "AUX"
+        .byte 0
+DGW3:   JSR PRINTI
+        .aschi ":"
+        .byte $8D,0
+        LDA TIMING
+        CMP #1
+        BNE DGW4
+        JSR PRINTI
+        .aschi "RAM TOO SLOW OR TIMING: TRY -10 RAM."
+        .byte $8D,0
+        JMP DGS1
+DGW4:   CMP #2
+        BEQ DGW5
+        JSR PRINTI
+        .aschi "NOT ONE CHIP: BUFFER, ADDRESS, CONTROL."
+        .byte $8D,0
+        JMP DGS1
+DGW5:   JSR PRINTI
+        .aschi "NOT ONE CHIP. TEST AT 1 MHZ TOO."
+        .byte $8D,0
+DGS1:   LDA SROW           ; single chips
+        BNE DGS2
+        RTS
+DGS2:   LDX #0             ; exactly one chip?
+        LDY #0
+DGS3:   LSR A
+        BCC DGS4
+        INY
+        STX DGR            ; (the last one found)
+DGS4:   INX
+        CPX #4
+        BNE DGS3
+        CPY #1
+        BEQ DGS5
+        JSR PRINTI
+        .aschi "IN SEVERAL CHIPS: "
+        .byte 0
+        LDA TIMING
+        CMP #1
+        BNE DGS2A
+        JSR PRINTI
+        .aschi "RAM TOO SLOW."
+        .byte $8D,0
+        RTS
+DGS2A:  JSR PRINTI
+        .aschi "SEE THE COUNTS."
+        .byte $8D,0
+        RTS
+DGS5:   JSR PRINTI
+        .aschi "IN "
+        .byte 0
+        LDA DGR
+        CMP #2
+        BCS DGS6
+        JSR PRINTI
+        .aschi "MAIN "
+        .byte 0
+        BRA DGS7
+DGS6:   JSR PRINTI
+        .aschi "AUX "
+        .byte 0
+DGS7:   LDX DGR
+        JSR PRCHIPT
+        JSR PRINTI
+        .aschi " ONLY:"
+        .byte $8D,0
+        LDA TIMING
+        CMP #1
+        BNE DGS8
+        JSR PRINTI
+        .aschi "THAT CHIP IS TOO SLOW. TRY A -10 PART."
+        .byte $8D,0
+        RTS
+DGS8:   CMP #2
+        BEQ DGS9
+        JSR PRINTI
+        .aschi "REPLACE THAT CHIP (FAILED BITS $"
+        .byte 0
+        LDA DGR
+        LSR A
+        TAX
+        LDA BITSM,X
+        LDY DGR            ; only this chip's half of the bank's failed bits
+        LDX NIBMSK,Y
+        STX MLO
+        AND MLO
+        JSR PRBYTE
+        JSR PRINTI
+        .aschi ")."
+        .byte $8D,0
+        RTS
+DGS9:   JSR PRINTI
+        .aschi "TEST AT 1 MHZ TOO TO TELL MORE."
+        .byte $8D,0
+        RTS
+
+; chip name for row X without trailing spaces, or "BITS 0-3" / "BITS 4-7" if the model's map is unknown
+PRCHIPT:
+        LDA MODEL
+        ASL A
+        ASL A
+        STA T0
+        TXA
+        CLC
+        ADC T0
+        ASL A
+        ASL A
+        TAY
+        LDA CHIPS,Y
+        CMP #$A0
+        BNE PCT1
+        TXA
+        AND #1
+        BNE PCT0
+        JSR PRINTI
+        .aschi "BITS 0-3"
+        .byte 0
+        RTS
+PCT0:   JSR PRINTI
+        .aschi "BITS 4-7"
+        .byte 0
+        RTS
+PCT1:   LDX #4
+PCT2:   LDA CHIPS,Y
+        CMP #$A0
+        BEQ PCT3
+        JSR COUT
+        INY
+        DEX
+        BNE PCT2
+PCT3:   RTS
 
 ; X = next column index; C=1 when X is past the last speed column
 NSPEEDS:
@@ -1494,6 +1832,8 @@ SUBTAG: .byte 2,1,0
 ZSOP:   .byte 1,2,3,4,4,5,5,6,3,4,4,5,5,6,0
 ZSR:    .byte 0,0,0,$00,$FF,$00,$FF,$00,0,$55,$AA,$55,$AA,$55,0
 ZSW:    .byte 0,0,$00,$FF,$00,$FF,$00,0,$55,$AA,$55,$AA,$55,0,0
+BITTAB: .byte 1,2,4,8
+NIBMSK: .byte $0F,$F0,$0F,$F0
 ROWLO:  .byte $00,$80,$00,$80,$00,$80,$00,$80,$28,$A8,$28,$A8,$28,$A8,$28,$A8
         .byte $50,$D0,$50,$D0,$50,$D0,$50,$D0
 ROWHI:  .byte $04,$04,$05,$05,$06,$06,$07,$07,$04,$04,$05,$05,$06,$06,$07,$07
@@ -1554,6 +1894,20 @@ CHIPS:  .aschi "U65 U66 U67 U68 "
         .aschi "                "
 
 ; ---------------------------------------------------------------- state (moves with the code)
+FSP:    .byte 0            ; diagnosis work
+TSP:    .byte 0
+SROW:   .byte 0
+WMASK:  .byte 0
+DGR:    .byte 0
+DGS:    .byte 0
+DGB:    .byte 0
+MLO:    .byte 0
+MHI:    .byte 0
+WLO:    .byte 0
+WHI:    .byte 0
+TIMING: .byte 0
+RTLO:   .res 4
+RTHI:   .res 4
 CROW:   .byte 0            ; output position
 CCOL:   .byte 0
 MODEL:  .byte 0            ; 0 original, 1 New 128, 2 128EX, 3 EX/2, 4 unknown

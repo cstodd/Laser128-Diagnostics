@@ -4,6 +4,10 @@ Newest first. Rule (see `CLAUDE.md`): add an entry at least every couple of hour
 session.
 
 ## 2026-12-03
+- **RAMDIAG milestone 3** (CRC32 71a926d0, model-checked only): a diagnosis on the final screen from the counts:
+  which tested speeds failed, which chips, and whether a bank shows whole-byte errors (then no chip is named: the
+  128EX finding). Eleven model checks, each with its expected diagnosis. The image is now 8,134 of 8,192 bytes.
+  `sim65.py`: ORA/ADC abs,X, ORA abs,Y, AND abs, ASL/ROL abs (synced to Laser128-ROMHacks; builds reproduce).
 - **ZPPROBE 5** (CRC32 8564772d, model-checked only, owner's request): all of versions 2's and 3's lines in one
   screen (16 lines: addressing, language card fill/read/switch/none, 1/2.3/3.6 MHz, three seeds, waits, pages
   `$00`/`$03`/`$40`), each 50 runs with the lost-write check. ZPHUNT still reproduces (a4360155).

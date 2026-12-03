@@ -14,14 +14,13 @@ on all four of the owner's machines, and on the 128EX with its old Sharp LH2464-
 | Machine facts (`docs/machines.md`) | RAM chip maps for all four: original (Tech Ref v1), New 128 and 128EX (Tech Ref v2), EX/2 (inferred from the 128EX); frame counts and speeds measured on all four |
 | C019TEST (`software/c019test/`) | built (CRC32 8f73b24a); works on all four machines (83%; EX/2 76–77%) |
 | ZPPROBE / ZPHUNT (`software/zpprobe/`, `software/zphunt/`) | **investigation concluded (2026-12-03):** on the 128EX a slow chip in U8 makes the machine silently drop whole writes to main RAM at 3.6 MHz after the right sequence; the writes land nowhere checked. None with the 41464-10 |
-| RAMDIAG (`software/ramdiag/`) | **milestone 2** (CRC32 6c794ede): all 128K, all speeds, execution test. **Works on all four machines; acceptance test passed.** Hardware results: `software/ramdiag/README.md` |
+| RAMDIAG (`software/ramdiag/`) | **milestone 3 built and model-checked** (CRC32 71a926d0): the diagnosis. Milestone 2 (6c794ede) works on all four machines and passed the acceptance test. Image 8,134 of 8,192 bytes: full |
 
 ## Next
-1. Milestone 3: the one-line diagnosis (e.g. "errors only at 3.6 MHz, in every chip: RAM too slow for 3.6 MHz"),
-   with the Sharp-chip run as the reference case.
-2. Single-Sharp-chip investigation (in progress, `docs/todo.md`), then decide on RAMDIAG changes: run the aux test
-   entirely from aux RAM (kernel in the aux language card, ALTZP on), keep an interleaved main/aux test as a
-   separate labelled check, and count whole-byte errors (both halves wrong) separately from single-chip errors.
+1. **Owner:** RAMDIAG milestone 3 (CRC32 71a926d0) on the 128EX: with the 41464-10 ("NO ERRORS FOUND"), and with a
+   Sharp chip in U8 (expected: "ONLY AT 3.6 MHZ", "WHOLE BYTES IN MAIN", "RAM TOO SLOW OR TIMING").
+2. Make room in RAMDIAG before adding anything (the image is nearly 8K); then run the aux test entirely from aux
+   RAM (kernel in the aux language card, ALTZP on).
 3. Later modules (`docs/ramdiag-design.md`): keyboard, video, speaker, serial, printer, disk, mouse, EX/2 clock.
 
 ## Open questions

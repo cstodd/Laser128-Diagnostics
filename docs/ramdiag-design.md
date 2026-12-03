@@ -5,6 +5,11 @@ speed**, so a fault like the 128EX's slow DRAM (fine at 1 and 2.3 MHz, wrong at 
 `cstodd/Laser128-ROMHacks` `docs/laser128ex-3.6mhz-fault.md`) shows up in minutes, not days.
 Nothing here is built yet; this is the plan to review before writing code.
 
+## Status (2026-12-03)
+Milestone 3 (the diagnosis) is built and model-checked (`software/ramdiag/README.md`); its rules come from the
+Sharp-chip investigation (`machines.md`): on the 128EX a slow main chip shows as whole-byte errors across the bank,
+so the diagnosis names a chip only when its own four bits fail alone.
+
 ## Status (2026-12-01)
 **Acceptance test passed** (2026-12-01): on the 128EX with its old Sharp LH2464-12 refitted, RAMDIAG reported
 errors at 3.6 MHz only, in all four chips (`software/ramdiag/README.md`, hardware results). All four machines run

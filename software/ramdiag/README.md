@@ -3,7 +3,28 @@
 A bootable RAM test for the Laser 128 family that names the failing chip and runs at every CPU speed. Design:
 `docs/ramdiag-design.md`. Chip maps: `docs/machines.md`.
 
-## Status: milestone 2 (model-checked only; milestone 1 ran on all four machines)
+## Status: milestone 3 (CRC32 71a926d0, model-checked only; milestone 2 ran on all four machines)
+Milestone 3 adds a **diagnosis** to the final results screen (after a stop or at the end), from the counts:
+
+| The counts show | Diagnosis |
+|---|---|
+| no errors | `DIAGNOSIS: NO ERRORS FOUND.` |
+| errors only above 1 MHz (1 MHz tested), whole bytes in a bank | `ERRORS ONLY AT 3.6 MHZ` (or `2.3`, `ABOVE 1 MHZ`), `WHOLE BYTES IN MAIN:`, `RAM TOO SLOW OR TIMING: TRY -10 RAM.` |
+| errors only above 1 MHz, one chip | `IN MAIN U9 ONLY:`, `THAT CHIP IS TOO SLOW. TRY A -10 PART.` |
+| errors at 1 MHz too, one chip | `IN MAIN U9 ONLY:`, `REPLACE THAT CHIP (FAILED BITS $20).` |
+| errors at 1 MHz too, whole bytes in a bank | `NOT ONE CHIP: BUFFER, ADDRESS, CONTROL.` |
+| several chips separately | `IN SEVERAL CHIPS: RAM TOO SLOW.` (timing) or `SEE THE COUNTS.` |
+| 1 MHz not tested | `(1 MHZ NOT TESTED)`, and `TEST AT 1 MHZ TOO TO TELL MORE.` for a single chip |
+
+A bank counts as "whole bytes" when both its chips have errors and the whole-byte count is at least a quarter of
+the larger chip's count. Why: on the 128EX a slow chip in U8 makes the machine drop whole writes to main RAM at
+3.6 MHz (`docs/machines.md`, 128EX notes), so the errors fill both rows and no chip can be named. Known limit: an
+address fault that flips one data bit (model check 7) is diagnosed as that chip.
+
+**Size:** the image is 8,134 bytes of its 8,192-byte slot. Anything more needs room made first (for example the
+140-byte error log buffer, or shared code between the screens).
+
+## Milestone 2
 - **Detects the model:** ROM banner (read through `$C007`, as the ROMs do), then a frame count on `$C019` at each
   `$C074` setting (`$00`, `$40`, `$80`, `$C0`). Accelerator = count at `$80` ≥ `$700`, VTech's own rule.
 - **Menu:** **S** speeds (all / one; accelerated machines only), **T** quick then full / quick only, **L** loop
@@ -82,7 +103,7 @@ return to). If the machine hangs, note the NOW line: which speed and region.
    makes the relocation table from the difference (every differing byte must differ by `$90`);
 3. writes the file as `JMP loader`, the image padded to 8K, then the loader, so that copying the image down to
    `$1000` can't overwrite the loader;
-4. runs nine model checks (`sim65.py`, logic only) on a model Laser with //e memory switching (RAMRD, RAMWRT,
+4. runs eleven model checks (`sim65.py`, logic only) on a model Laser with //e memory switching (RAMRD, RAMWRT,
    ALTZP, the language card), a VBL flag, a synthetic ROM banner, scripted keys, and faults on data reads or on
    instruction fetches; regions are shrunk (patched tables) so it runs in about 30 s;
 5. writes `dist/RAMDIAG.SYSTEM` and `dist/RAMDIAG.po` (reproducible).
@@ -98,6 +119,9 @@ return to). If the machine hangs, note the NOW line: which speed and region.
 | Loop mode | a key stops it |
 | Main page `$41` reads page `$40` | the quick pass catches an address fault |
 | No banner | "unknown model", no speed writes |
+| Every scenario above | the expected diagnosis lines (milestone 3) |
+| 128EX: main `$4000` page bit 5 wrong at 3.6 MHz only | `ONLY AT 3.6 MHZ`, `IN MAIN U9 ONLY: THAT CHIP IS TOO SLOW` |
+| 128EX: main `$4000` page reads `$00` at every speed | `AT 1 MHZ TOO`, `WHOLE BYTES IN MAIN`, `NOT ONE CHIP` |
 
 ## Files
 `ramdiag.s`, `engine.s`, `kernel.s`, `zp.s`: the program. `build.py`: build and model checks. `dist/`: built files.

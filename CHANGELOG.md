@@ -4,6 +4,10 @@ Newest first. Rule (see `CLAUDE.md`): add an entry at least every couple of hour
 session.
 
 ## 2026-12-03
+- **ZPHUNT on the 128EX** (owner, Sharp chip in U8): 10 failures, each time the lost writes landed nowhere it checks
+  (main RAM, its own code, both language-card banks, aux zero page/stack). Conclusion recorded in
+  `docs/machines.md`: a slow main chip makes the 128EX silently drop whole writes to main RAM at 3.6 MHz after the
+  right sequence; RAMDIAG can't name that chip from the data, and milestone 3's diagnosis will say so.
 - **ZPHUNT** (ZPPROBE 4, `software/zphunt/`, CRC32 a4360155, model-checked only): repeats the failing case until it
   fails, with markers everywhere it can check, then lists changed bytes in main RAM, its own code (against a copy,
   then restored), both language-card banks and aux zero page/stack. Model checks move the "lost" writes into main

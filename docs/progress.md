@@ -13,7 +13,7 @@ on all four of the owner's machines, and on the 128EX with its old Sharp LH2464-
 | Tools (`software/`, `tools/`) | from Laser128-ROMHacks; `sim65.py` extended (//e banking hooks, more opcodes) and synced back |
 | Machine facts (`docs/machines.md`) | RAM chip maps for all four: original (Tech Ref v1), New 128 and 128EX (Tech Ref v2), EX/2 (inferred from the 128EX); frame counts and speeds measured on all four |
 | C019TEST (`software/c019test/`) | built (CRC32 8f73b24a); works on all four machines (83%; EX/2 76–77%) |
-| ZPPROBE (`software/zpprobe/`) | **v3 found the mechanism** (128EX, Sharp chip in U8): at 3.6 MHz, after a heavy language-card fill, zero page,X writes stop landing from a random point on (8 of 50 runs); none with the 41464-10. Next: where the writes go: **ZPHUNT** (CRC32 a4360155), not yet run |
+| ZPPROBE / ZPHUNT (`software/zpprobe/`, `software/zphunt/`) | **investigation concluded (2026-12-03):** on the 128EX a slow chip in U8 makes the machine silently drop whole writes to main RAM at 3.6 MHz after the right sequence; the writes land nowhere checked. None with the 41464-10 |
 | RAMDIAG (`software/ramdiag/`) | **milestone 2** (CRC32 6c794ede): all 128K, all speeds, execution test. **Works on all four machines; acceptance test passed.** Hardware results: `software/ramdiag/README.md` |
 
 ## Next
@@ -27,10 +27,10 @@ on all four of the owner's machines, and on the 128EX with its old Sharp LH2464-
 ## Open questions
 - EX/2: which chip holds which bits is inferred from the 128EX, not confirmed (no EX/2 schematic).
 - 128EX with the Sharp chips: main had about 18× the errors of aux in the same pass. Why is not known.
-- **A slow chip in U8 makes whole writes to main RAM go missing at 3.6 MHz** (ZPPROBE 3), not just its own four
-  bits: so on the 128EX a slow main chip shows up as whole-byte errors in whichever region is being tested, and
-  RAMDIAG can't name the chip from the data. Where the lost writes go, and why, are open (`machines.md`). Milestone
-  3's diagnosis must say "whole-byte errors at 3.6 MHz: main RAM too slow" rather than name a chip.
+- Why a slow chip in U8 makes the 128EX drop whole writes at 3.6 MHz (`machines.md`): beyond software; a scope
+  on WE/CAS of U8/U9 during a ZPHUNT failure could show it. For RAMDIAG it is settled: on the 128EX a slow main chip
+  shows as whole-byte errors in whichever region runs, so the diagnosis must say "whole-byte errors at 3.6 MHz:
+  main RAM too slow or timing" rather than name a chip.
 - The speed ratios in the frame-timing loop (×2.29, ×3.30, not 2.3 and 3.6): the guess is that I/O reads stay at
   1 MHz timing (`machines.md`). Not measured.
 

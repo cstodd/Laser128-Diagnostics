@@ -155,7 +155,18 @@ Hardware notes:
   needs all of: the Sharp chip in U8, 3.6 MHz, zero page,X writes, and a heavy language-card fill/check just
   before. This fits the November symptoms (program text changing, ProDOS rejecting good commands). Why the
   accelerated memory timing gets into this state is not known; a guess is that the controller slips a cycle.
-  Open: where the lost writes go.
+
+  **ZPHUNT** (ZPPROBE 4, CRC32 a4360155), 2026-12-03, Sharp chip in U8: **10 failures, every time "the writes went
+  nowhere we look"**: no changed bytes in main RAM (`$0200–$03FF`, `$0800–$93FF`, `$A800–$BFFF`), its own code,
+  either language-card bank, or aux zero page/stack. So the lost writes aren't redirected to another address in
+  those areas; the simplest reading is that the write cycles are simply not committed (to U8 or U9) until the
+  speed changes. Not checked: aux `$0200–$BFFF`, main stack, screen, shadow video RAM.
+
+  **Conclusion (2026-12-03):** on the 128EX, a too-slow main DRAM chip doesn't just give bad data on its own four
+  bits: at 3.6 MHz, after the right sequence (here, a heavy language-card fill and then zero page,X writes), the
+  machine silently **drops whole writes to main RAM**. That matches the November symptoms, and it means RAMDIAG can't
+  name the slow chip on a 128EX: it shows as whole-byte errors in whichever region is running. Why the slow chip
+  upsets the controller is beyond software; a scope on WE and CAS of U8/U9 during a ZPHUNT failure could show it.
 
   ZPPROBE 2's failing addresses are exactly its own print routines' zero-page variables (`$CE`, `$CF`, `$D7`,
   `$E0`, `$E1`, `$E3`, `$EB`, `$EC`, `$FE`), and the values read are what printing leaves there (`$FE` = 1). Line 7
